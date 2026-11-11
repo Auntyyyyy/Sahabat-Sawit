@@ -3,18 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Karyawan;
 use App\Models\PenilaianKinerja;
+use App\Services\StatistikKinerja;
+use App\Services\StatistikSdm;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class PerformaController extends Controller
 {
-    /** Pencapaian minimal (%) agar dihitung "target tercapai". Ubah di sini kalau perlu. */
-    protected const BATAS_TARGET_TERCAPAI = 85;
-
-    /** Skor minimal (skala 1-5) agar dihitung "top performer". Ubah di sini kalau perlu. */
-    protected const BATAS_TOP_PERFORMER = 4.5;
+    /** Warna irisan donut KPI per kategori. */
+    protected const WARNA_KATEGORI = [
+        'sangat' => 'var(--green)',
+        'baik' => 'var(--blue)',
+        'cukup' => 'var(--amber)',
+        'perlu' => 'var(--red)',
+    ];
 
     public function index(): View
     {
@@ -31,21 +34,30 @@ class PerformaController extends Controller
         $dataLalu = $perBulan->get($bulanIni->copy()->subMonthNoOverflow()->format('Y-m'), collect());
 
         // ===== Kartu statistik =====
-        $totalKaryawan = Karyawan::count();
+        // Pembagi memakai karyawan aktif (definisi bersama), sama dengan panel Personalia.
+        $karyawanAktif = StatistikSdm::jumlahKaryawanAktif();
         $karyawanDievaluasi = $dataIni->count();
-        $persenEvaluasi = $totalKaryawan > 0 ? (int) round($karyawanDievaluasi / $totalKaryawan * 100) : 0;
+        $persenEvaluasi = $karyawanAktif > 0
+            ? min(100, (int) round($karyawanDievaluasi / $karyawanAktif * 100))
+            : 0;
 
-        $rataPencapaian = (int) round($this->rata($dataIni, 'pencapaian'));
+        $rataPencapaian = (int) round(StatistikKinerja::rata($dataIni, 'pencapaian'));
+
+        // Kosong (null) kalau belum ada data di salah satu bulan, supaya tidak tampil "0% vs bulan lalu"
         $deltaPencapaian = ($dataIni->isEmpty() || $dataLalu->isEmpty())
-            ? 0
-            : $rataPencapaian - (int) round($this->rata($dataLalu, 'pencapaian'));
+            ? null
+            : $rataPencapaian - (int) round(StatistikKinerja::rata($dataLalu, 'pencapaian'));
 
-        $targetTercapaiOrang = $dataIni->filter(fn ($p) => $p->pencapaian >= self::BATAS_TARGET_TERCAPAI)->count();
+        $targetTercapaiOrang = $dataIni
+            ->filter(fn ($p) => $p->pencapaian >= StatistikKinerja::BATAS_TARGET_TERCAPAI)
+            ->count();
         $targetTercapaiPersen = $karyawanDievaluasi > 0
             ? (int) round($targetTercapaiOrang / $karyawanDievaluasi * 100)
             : 0;
 
-        $topPerformerCount = $dataIni->filter(fn ($p) => $p->skor >= self::BATAS_TOP_PERFORMER)->count();
+        $topPerformerCount = $dataIni
+            ->filter(fn ($p) => $p->skor >= StatistikKinerja::BATAS_TOP_PERFORMER)
+            ->count();
 
         // ===== Tren pencapaian & tren skor (6 bulan terakhir) =====
         $pencapaianTrend = [];
@@ -55,8 +67,8 @@ class PerformaController extends Controller
             $data = $perBulan->get($bulan->format('Y-m'), collect());
             $label = $bulan->translatedFormat('M');
 
-            $pencapaianTrend[$label] = (int) round($this->rata($data, 'pencapaian'));
-            $trenSkorTrend[$label] = $this->rata($data, 'skor', 1);
+            $pencapaianTrend[$label] = (int) round(StatistikKinerja::rata($data, 'pencapaian'));
+            $trenSkorTrend[$label] = StatistikKinerja::rata($data, 'skor', 1);
         }
 
         // ===== Pencapaian per divisi (bulan ini) =====
@@ -67,40 +79,36 @@ class PerformaController extends Controller
             ->toArray();
 
         // ===== Donut pencapaian KPI (bulan ini) =====
-        $kategoriKpi = [
-            'Sangat Baik (90 - 100%)' => ['jumlah' => 0, 'color' => 'var(--green)'],
-            'Baik (75 - 89%)' => ['jumlah' => 0, 'color' => 'var(--blue)'],
-            'Cukup (60 - 74%)' => ['jumlah' => 0, 'color' => 'var(--amber)'],
-            'Perlu Peningkatan (< 60%)' => ['jumlah' => 0, 'color' => 'var(--red)'],
-        ];
-        $labelKpi = array_keys($kategoriKpi);
+        $teksKategori = StatistikKinerja::rentangKategori();
+        $jumlahKategori = array_fill_keys(array_keys($teksKategori), 0);
 
         foreach ($dataIni as $p) {
-            $x = $p->pencapaian;
-            $idx = $x >= 90 ? 0 : ($x >= 75 ? 1 : ($x >= 60 ? 2 : 3));
-            $kategoriKpi[$labelKpi[$idx]]['jumlah']++;
+            $jumlahKategori[StatistikKinerja::kodeKategori($p->pencapaian)]++;
         }
 
         $kpiList = [];
         $stops = [];
         $kumulatif = 0;
 
-        foreach ($kategoriKpi as $label => $d) {
+        foreach ($teksKategori as $kode => $label) {
+            $jumlah = $jumlahKategori[$kode];
+            $warna = self::WARNA_KATEGORI[$kode];
+
             $mulai = $karyawanDievaluasi > 0 ? round($kumulatif / $karyawanDievaluasi * 100, 2) : 0;
-            $kumulatif += $d['jumlah'];
+            $kumulatif += $jumlah;
             $selesai = $karyawanDievaluasi > 0 ? round($kumulatif / $karyawanDievaluasi * 100, 2) : 0;
 
-            $stops[] = "{$d['color']} {$mulai}% {$selesai}%";
+            $stops[] = "{$warna} {$mulai}% {$selesai}%";
             $kpiList[$label] = [
-                'persen' => $karyawanDievaluasi > 0 ? (int) round($d['jumlah'] / $karyawanDievaluasi * 100) : 0,
-                'color' => $d['color'],
+                'persen' => $karyawanDievaluasi > 0 ? (int) round($jumlah / $karyawanDievaluasi * 100) : 0,
+                'color' => $warna,
             ];
         }
 
         $kpiDonutCss = $karyawanDievaluasi > 0 ? implode(', ', $stops) : '#E5E7EB 0% 100%';
 
         // ===== Rata-rata skor kinerja (bintang) =====
-        $rataSkorAngka = $this->rata($dataIni, 'skor', 1);
+        $rataSkorAngka = StatistikKinerja::rata($dataIni, 'skor', 1);
         $rataSkorKinerja = number_format($rataSkorAngka, 1, ',', '.');
 
         // ===== Top 5 performer: urut skor tertinggi, lalu pencapaian tertinggi =====
@@ -116,10 +124,8 @@ class PerformaController extends Controller
             ])
             ->all();
 
-        // PENTING: kalau view dashboard performa-mu ada di lokasi lain,
-        // samakan nama view di baris bawah ini.
         return view('admin.hr.performa.dashboard', compact(
-            'totalKaryawan',
+            'karyawanAktif',
             'karyawanDievaluasi',
             'persenEvaluasi',
             'rataPencapaian',
@@ -136,11 +142,5 @@ class PerformaController extends Controller
             'topPerformers',
             'trenSkorTrend'
         ));
-    }
-
-    /** Rata-rata satu field dari kumpulan penilaian; 0 kalau kosong. */
-    protected function rata($data, string $field, int $presisi = 2): float
-    {
-        return $data->isEmpty() ? 0.0 : round($data->avg($field), $presisi);
     }
 }

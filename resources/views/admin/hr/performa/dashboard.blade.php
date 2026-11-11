@@ -13,8 +13,8 @@
     {{-- ================= KARTU STATISTIK (5 Kolom) ================= --}}
     <div class="stat-cards-row stat-cards-row-5">
         <div class="stat-card">
-            <div class="stat-card-label">Total Karyawan</div>
-            <div class="stat-card-value">{{ $totalKaryawan }}</div>
+            <div class="stat-card-label">Karyawan Aktif</div>
+            <div class="stat-card-value">{{ $karyawanAktif }}</div>
             <div class="stat-card-sub">orang</div>
         </div>
         <div class="stat-card">
@@ -25,9 +25,13 @@
         <div class="stat-card">
             <div class="stat-card-label">Rata-Rata Pencapaian</div>
             <div class="stat-card-value">{{ $rataPencapaian }}%</div>
-            <div class="stat-card-delta {{ $deltaPencapaian >= 0 ? 'up' : 'down' }}">
-                {{ $deltaPencapaian >= 0 ? '▲' : '▼' }} {{ abs($deltaPencapaian) }}% vs bulan lalu
-            </div>
+            @if ($deltaPencapaian !== null)
+                <div class="stat-card-delta {{ $deltaPencapaian >= 0 ? 'up' : 'down' }}">
+                    {{ $deltaPencapaian >= 0 ? '▲' : '▼' }} {{ abs($deltaPencapaian) }}% vs bulan lalu
+                </div>
+            @else
+                <div class="stat-card-sub">belum ada pembanding</div>
+            @endif
         </div>
         <div class="stat-card">
             <div class="stat-card-label">Target Tercapai</div>

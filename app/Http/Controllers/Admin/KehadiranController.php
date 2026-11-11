@@ -99,14 +99,16 @@ class KehadiranController extends Controller
                 ->sum('jam_lembur');
         }
 
-        // ===== Lembur per departemen bulan ini =====
-        $lemburPerDivisi = Kehadiran::whereYear('tanggal', $today->year)
-            ->whereMonth('tanggal', $today->month)
-            ->join('karyawans', 'karyawans.id', '=', 'kehadirans.karyawan_id')
-            ->selectRaw('karyawans.division as divisi, sum(kehadirans.jam_lembur) as total_jam')
-            ->groupBy('karyawans.division')
-            ->orderByDesc('total_jam')
-            ->pluck('total_jam', 'divisi');
+    // ===== Lembur per departemen bulan ini (hanya divisi yang memang lembur) =====
+    $lemburPerDivisi = Kehadiran::whereYear('tanggal', $today->year)
+        ->whereMonth('tanggal', $today->month)
+        ->join('karyawans', 'karyawans.id', '=', 'kehadirans.karyawan_id')
+        ->selectRaw('karyawans.division as divisi, sum(kehadirans.jam_lembur) as total_jam')
+        ->groupBy('karyawans.division')
+        ->havingRaw('sum(kehadirans.jam_lembur) > 0')
+        ->orderByDesc('total_jam')
+        ->pluck('total_jam', 'divisi')
+        ->map(fn ($jam) => (float) $jam);
 
         return view('admin.hr.kehadiran.dashboard', compact(
             'totalKaryawan',
