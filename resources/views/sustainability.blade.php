@@ -6,7 +6,7 @@
 
 {{-- Foto sementara: ganti nama file di sini setelah foto asli terkumpul (file ada di public/images). --}}
 @php
-    $fotoHero  = '';
+    $fotoHero  = 'pasir.jpeg';
     $fotoPilar = '';
     $fotoAngka = '';
 @endphp

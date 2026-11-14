@@ -24,7 +24,7 @@ class CutiService
      * Kalau perusahaan bekerja sampai Sabtu, ganti menjadi [1, 2, 3, 4, 5, 6].
      * Catatan: tanggal merah (libur nasional) belum dikenali.
      */
-    public const HARI_KERJA = [1, 2, 3, 4, 5];
+    public const HARI_KERJA = [1, 2, 3, 4, 5, 6];
 
     /** Jenis cuti yang langsung disetujui, berapa pun jumlah harinya. */
     public const JENIS_OTOMATIS = ['Cuti Sakit'];

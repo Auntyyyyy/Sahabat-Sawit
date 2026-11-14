@@ -29,7 +29,7 @@ class ProductController extends Controller
         [
             'step'  => '04',
             'label' => 'Kontrol Mutu',
-            'image' => 'perebusan.png',
+            'image' => 'kontrolmutu.jpeg',
             'alt'   => 'Kontrol Mutu',
         ],
         [

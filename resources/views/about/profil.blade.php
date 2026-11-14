@@ -91,7 +91,7 @@
     <section class="pf-sec pf-intro">
         <div class="pf-intro-grid">
             <figure class="pf-photo">
-                <img src="{{ asset('images/herotentang.png') }}" alt="Tim PT Sahabat Sawit di area perkebunan" onerror="this.closest('.pf-photo').style.display='none'">
+                <img src="{{ asset('images/viewatas.jpg') }}" alt="Tim PT Sahabat Sawit di area perkebunan" onerror="this.closest('.pf-photo').style.display='none'">
                 <figcaption class="pf-badge"><small>Berdiri sejak</small><b>2008</b></figcaption>
             </figure>
 

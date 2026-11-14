@@ -78,8 +78,8 @@
 
     {{-- Video latar (poster = gambar, bukan file video) --}}
     <div class="hr-bg" aria-hidden="true">
-        <video autoplay muted loop playsinline poster="{{ asset('images/herotentang.png') }}" onerror="this.style.display='none'">
-            <source src="{{ asset('images/profil.mp4') }}" type="video/mp4">
+        <video autoplay muted loop playsinline poster="{{ asset('images/viewatas.jpg') }}" onerror="this.style.display='none'">
+            <source src="{{ asset('images/viewatas.jpg') }}" type="video/mp4">
         </video>
     </div>
 

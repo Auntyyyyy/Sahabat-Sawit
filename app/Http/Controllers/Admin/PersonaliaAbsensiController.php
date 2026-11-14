@@ -18,7 +18,7 @@ class PersonaliaAbsensiController extends Controller
      * Jam masuk resmi perusahaan. Menit terlambat dihitung otomatis dari jam ini.
      * Kalau jam kerja berubah, cukup ganti nilai ini (format "HH:MM").
      */
-    public const JAM_MASUK_RESMI = '08:00';
+    public const JAM_MASUK_RESMI = '07:00';
 
     public const STATUS = [
         'hadir' => 'Hadir',

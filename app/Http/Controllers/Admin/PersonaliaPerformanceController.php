@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Karyawan;
 use App\Models\PenilaianKinerja;
+use App\Services\StatistikKinerja;
+use App\Services\StatistikSdm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -16,25 +18,17 @@ use Illuminate\View\View;
  * Satu karyawan punya satu penilaian per bulan (periode selalu tanggal 1).
  * Persen pencapaian dihitung otomatis dari realisasi dan target (accessor di model);
  * skor 1 sampai 5 diisi manual oleh penilai.
+ *
+ * Aturan dan hitungan ringkasan (ambang, kategori KPI, rata-rata) ada di StatistikKinerja,
+ * dipakai bersama dengan panel HR.
  */
 class PersonaliaPerformanceController extends Controller
 {
-    /** Pencapaian minimal (%) agar dihitung "target tercapai". Sama dengan dashboard HR. */
-    protected const BATAS_TARGET_TERCAPAI = 85;
-
-    /** Skor minimal (skala 1-5) agar dihitung "top performer". Sama dengan dashboard HR. */
-    protected const BATAS_TOP_PERFORMER = 4.5;
-
     /** Status karyawan yang dianggap sudah tidak aktif. */
     protected array $statusTidakAktif = ['resign', 'nonaktif'];
 
-    /** Kategori KPI (kode => label). Batasnya ada di method kategori(). */
-    public const KATEGORI = [
-        'sangat' => 'Sangat Baik',
-        'baik' => 'Baik',
-        'cukup' => 'Cukup',
-        'perlu' => 'Perlu Peningkatan',
-    ];
+    /** Kategori KPI (kode => label). Batasnya ada di StatistikKinerja. */
+    public const KATEGORI = StatistikKinerja::LABEL;
 
     // =====================================================================
     // DAFTAR + PANTAUAN
@@ -74,23 +68,10 @@ class PersonaliaPerformanceController extends Controller
         $semua = PenilaianKinerja::with('karyawan')->where('periode', $periodeStr)->get();
         $bulanLalu = PenilaianKinerja::where('periode', $periode->copy()->subMonth()->toDateString())->get();
 
-        $karyawanAktif = Karyawan::whereNotIn('status', $this->statusTidakAktif)->count();
-        $dinilai = $semua->count();
+        $ringkasan = StatistikKinerja::ringkasan($semua, $bulanLalu);
+        $topPerformers = StatistikKinerja::topPerformers($semua);
 
-        $rataPencapaian = $dinilai > 0 ? (int) round($semua->avg('pencapaian')) : 0;
-        $deltaPencapaian = ($dinilai > 0 && $bulanLalu->isNotEmpty())
-            ? $rataPencapaian - (int) round($bulanLalu->avg('pencapaian'))
-            : null;
-
-        $rataSkor = $dinilai > 0 ? round($semua->avg('skor'), 1) : 0;
-        $targetTercapai = $semua->filter(fn ($p) => $p->pencapaian >= self::BATAS_TARGET_TERCAPAI)->count();
-        $topPerformerCount = $semua->filter(fn ($p) => $p->skor >= self::BATAS_TOP_PERFORMER)->count();
-
-        // ===== Top 5 performer: skor tertinggi, lalu pencapaian tertinggi =====
-        $topPerformers = $semua
-            ->sort(fn ($a, $b) => [$b->skor, $b->pencapaian] <=> [$a->skor, $a->pencapaian])
-            ->take(5)
-            ->values();
+        $karyawanAktif = StatistikSdm::jumlahKaryawanAktif();
 
         // ===== Karyawan aktif yang belum dinilai bulan ini =====
         $belumQuery = Karyawan::whereNotIn('status', $this->statusTidakAktif)
@@ -106,15 +87,18 @@ class PersonaliaPerformanceController extends Controller
             'divisions' => $divisions,
             'kategoriOptions' => self::KATEGORI,
             'karyawanAktif' => $karyawanAktif,
-            'dinilai' => $dinilai,
-            'rataPencapaian' => $rataPencapaian,
-            'deltaPencapaian' => $deltaPencapaian,
-            'rataSkor' => $rataSkor,
-            'targetTercapai' => $targetTercapai,
-            'topPerformerCount' => $topPerformerCount,
+            'dinilai' => $ringkasan['dinilai'],
+            'rataPencapaian' => $ringkasan['rataPencapaian'],
+            'deltaPencapaian' => $ringkasan['deltaPencapaian'],
+            'rataSkor' => $ringkasan['rataSkor'],
+            'targetTercapai' => $ringkasan['targetTercapai'],
+            'topPerformerCount' => $ringkasan['topPerformer'],
             'topPerformers' => $topPerformers,
             'jumlahBelumDinilai' => $jumlahBelumDinilai,
             'belumDinilai' => $belumDinilai,
+            // Untuk keterangan di kartu ringkasan, supaya tidak diketik manual di view
+            'batasTargetTercapai' => StatistikKinerja::BATAS_TARGET_TERCAPAI,
+            'batasTopPerformer' => number_format(StatistikKinerja::BATAS_TOP_PERFORMER, 1, ',', '.'),
         ]);
     }
 
@@ -181,33 +165,25 @@ class PersonaliaPerformanceController extends Controller
     // BANTUAN
     // =====================================================================
 
-    /** Kategori KPI dari persen pencapaian (batas sama dengan donut di dashboard HR). */
+    /** Kategori KPI dari persen pencapaian (batas ada di StatistikKinerja). */
     protected function kategori(float $pencapaian): array
     {
-        $kode = $pencapaian >= 90 ? 'sangat' : ($pencapaian >= 75 ? 'baik' : ($pencapaian >= 60 ? 'cukup' : 'perlu'));
+        $kode = StatistikKinerja::kodeKategori($pencapaian);
 
-        return ['kode' => $kode, 'label' => self::KATEGORI[$kode]];
+        return ['kode' => $kode, 'label' => StatistikKinerja::LABEL[$kode]];
     }
 
     /** Terapkan filter kategori langsung di query (pencapaian = realisasi / target x 100). */
     protected function filterKategori($query, ?string $kategori): void
     {
-        $t = 'penilaian_kinerjas.target';
-        $r = 'penilaian_kinerjas.realisasi';
+        $kondisi = StatistikKinerja::kondisiKategori(
+            (string) $kategori,
+            'penilaian_kinerjas.target',
+            'penilaian_kinerjas.realisasi'
+        );
 
-        switch ($kategori) {
-            case 'sangat':
-                $query->whereRaw("{$t} > 0 AND {$r} * 100 >= {$t} * 90");
-                break;
-            case 'baik':
-                $query->whereRaw("{$t} > 0 AND {$r} * 100 >= {$t} * 75 AND {$r} * 100 < {$t} * 90");
-                break;
-            case 'cukup':
-                $query->whereRaw("{$t} > 0 AND {$r} * 100 >= {$t} * 60 AND {$r} * 100 < {$t} * 75");
-                break;
-            case 'perlu':
-                $query->whereRaw("{$t} <= 0 OR {$r} * 100 < {$t} * 60");
-                break;
+        if ($kondisi !== null) {
+            $query->whereRaw($kondisi);
         }
     }
 
