@@ -1,12 +1,44 @@
 @extends('admin.layouts.hr')
 @section('page-title', 'Dashboard Performa')
-@section('page-subtitle', 'Memantau kinerja karyawan dan pencapaian target.')
+@section('page-subtitle', 'Kinerja karyawan dan pencapaian target, ' . $periode->copy()->locale('id')->translatedFormat('F Y') . ($divisi !== '' ? ' - ' . $divisi : ''))
 
 @section('content')
 
+    @php
+        $labelBulan = $periode->copy()->locale('id')->translatedFormat('F Y');
+        $periodeYm = $periode->format('Y-m');
+        $adalahBulanIni = $periodeYm === $maksBulan;
+        $linkBulan = fn ($p) => route('hr.performa.dashboard', array_filter(['periode' => $p->format('Y-m'), 'divisi' => $divisi]));
+    @endphp
+
+    {{-- ================= PILIH BULAN + DIVISI ================= --}}
+    <div class="panel filter-panel">
+        <form method="GET" action="{{ route('hr.performa.dashboard') }}" class="filter-bar">
+            <a href="{{ $linkBulan($periode->copy()->subMonthNoOverflow()) }}" class="btn btn-secondary" aria-label="Bulan sebelumnya">&larr;</a>
+            <input type="month" name="periode" value="{{ $periodeYm }}" max="{{ $maksBulan }}" onchange="this.form.submit()" style="flex: 0 0 auto; min-width: 0;" aria-label="Pilih bulan">
+            @if ($adalahBulanIni)
+                <span class="btn btn-secondary btn-disabled" aria-disabled="true">&rarr;</span>
+            @else
+                <a href="{{ $linkBulan($periode->copy()->addMonthNoOverflow()) }}" class="btn btn-secondary" aria-label="Bulan berikutnya">&rarr;</a>
+            @endif
+
+            <select name="divisi" onchange="this.form.submit()" aria-label="Pilih divisi">
+                <option value="">Semua Divisi</option>
+                @foreach ($daftarDivisi as $d)
+                    <option value="{{ $d }}" {{ $divisi === $d ? 'selected' : '' }}>{{ $d }}</option>
+                @endforeach
+            </select>
+
+            @if ($divisi !== '' || ! $adalahBulanIni)
+                <a href="{{ route('hr.performa.dashboard') }}" class="btn btn-secondary">Reset</a>
+            @endif
+        </form>
+    </div>
+
     @if ($karyawanDievaluasi === 0)
         <div class="empty-note" style="background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:1.5rem;">
-            Belum ada data penilaian kinerja untuk bulan ini.
+            Belum ada data penilaian kinerja untuk {{ $labelBulan }}@if ($divisi !== '') di divisi {{ $divisi }}@endif.
+            <a href="{{ $linkBulan($periode->copy()->subMonthNoOverflow()) }}" class="empty-link">Lihat bulan lalu</a>
         </div>
     @endif
 
@@ -15,7 +47,7 @@
         <div class="stat-card">
             <div class="stat-card-label">Karyawan Aktif</div>
             <div class="stat-card-value">{{ $karyawanAktif }}</div>
-            <div class="stat-card-sub">orang</div>
+            <div class="stat-card-sub">{{ $divisi !== '' ? 'di ' . $divisi : 'orang' }}</div>
         </div>
         <div class="stat-card">
             <div class="stat-card-label">Karyawan Dievaluasi</div>
@@ -27,7 +59,7 @@
             <div class="stat-card-value">{{ $rataPencapaian }}%</div>
             @if ($deltaPencapaian !== null)
                 <div class="stat-card-delta {{ $deltaPencapaian >= 0 ? 'up' : 'down' }}">
-                    {{ $deltaPencapaian >= 0 ? '▲' : '▼' }} {{ abs($deltaPencapaian) }}% vs bulan lalu
+                    {{ $deltaPencapaian >= 0 ? '▲' : '▼' }} {{ abs($deltaPencapaian) }}% vs bulan sebelumnya
                 </div>
             @else
                 <div class="stat-card-sub">belum ada pembanding</div>
@@ -88,14 +120,18 @@
         <div class="panel">
             <div class="panel-head"><h2>Pencapaian Target per Divisi</h2></div>
             <div class="panel-body">
-                @forelse ($pencapaianPerDivisi as $divisi => $val)
+                @if ($divisi !== '' && ! empty($pencapaianPerDivisi))
+                    <p class="note-kecil">Semua divisi pada {{ $labelBulan }}, sebagai pembanding.</p>
+                @endif
+                @forelse ($pencapaianPerDivisi as $namaDivisi => $val)
+                    @php $terpilih = $divisi === '' || $divisi === $namaDivisi; @endphp
                     <div class="bar-row">
                         <div class="bar-label">
-                            <span>{{ $divisi }}</span>
+                            <span @if ($divisi !== '' && $terpilih) class="divisi-terpilih" @endif>{{ $namaDivisi }}</span>
                             <span>{{ $val }}%</span>
                         </div>
                         <div class="bar-track">
-                            <div class="bar-fill" style="width: {{ min(100, $val) }}%;"></div>
+                            <div class="bar-fill {{ $terpilih ? '' : 'light' }}" style="width: {{ min(100, $val) }}%;"></div>
                         </div>
                     </div>
                 @empty
@@ -135,7 +171,7 @@
                         <span class="star">★<span class="star-fill" style="width: {{ $isi }}%;">★</span></span>
                     @endfor
                 </div>
-                <p style="color: var(--muted); font-size: 0.85rem; margin-top: 1rem;">Berdasarkan penilaian kinerja periode ini</p>
+                <p style="color: var(--muted); font-size: 0.85rem; margin-top: 1rem;">Berdasarkan penilaian kinerja {{ $labelBulan }}</p>
             </div>
         </div>
     </div>
@@ -171,7 +207,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" style="padding: 1.25rem 0.5rem; text-align: center; color: var(--muted);">Belum ada data penilaian bulan ini.</td>
+                                <td colspan="4" style="padding: 1.25rem 0.5rem; text-align: center; color: var(--muted);">Belum ada data penilaian pada {{ $labelBulan }}.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -198,6 +234,14 @@
     </div>
 
 @section('extra-style')
+    .filter-panel { margin-bottom: 1.5rem; }
+    .filter-panel .filter-bar { border-bottom: none; align-items: center; }
+    .btn-disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+    .empty-link { margin-left: .4rem; font-weight: 600; color: var(--blue); }
+    .empty-link:hover { text-decoration: underline; }
+    .note-kecil { margin: 0 0 .9rem; font-size: .78rem; color: var(--muted); }
+    .divisi-terpilih { color: var(--blue); font-weight: 700; }
+
     .stat-cards-row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
     .stat-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.15rem 1.25rem; }
     .stat-card-label { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: .5rem; }
