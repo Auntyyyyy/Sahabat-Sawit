@@ -199,7 +199,17 @@ Route::middleware(['auth', 'admin:k3'])
         Route::resource('ergonomi', \App\Http\Controllers\Admin\K3ErgonomiController::class)
             ->except(['show'])
             ->parameters(['ergonomi' => 'ergonomi']);
+                // Modul Sertifikat → URL /k3/sertifikat, nama route k3.sertifikat.*
+        Route::get('sertifikat/{sertifikat}/berkas', [\App\Http\Controllers\Admin\K3SertifikatController::class, 'berkas'])->name('sertifikat.berkas');
+        Route::resource('sertifikat', \App\Http\Controllers\Admin\K3SertifikatController::class)
+            ->except(['show'])
+            ->parameters(['sertifikat' => 'sertifikat']);
+             // Modul Statistik → URL /k3/statistik, nama route k3.statistik.*
+        Route::resource('statistik', \App\Http\Controllers\Admin\K3StatistikController::class)
+            ->except(['show'])
+            ->parameters(['statistik' => 'statistik']);
             });
+        
 
 
 // Dashboard Personalia
