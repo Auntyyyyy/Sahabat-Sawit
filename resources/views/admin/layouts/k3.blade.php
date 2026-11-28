@@ -252,8 +252,7 @@
         ['icon' => 'bi-award',            'label' => 'Sertifikat', 'route' => \Illuminate\Support\Facades\Route::has('k3.sertifikat.index') ? 'k3.sertifikat.index' : null, 'active' => request()->routeIs('k3.sertifikat.*')],
         ['icon' => 'bi-fire',             'label' => 'Peralatan', 'route' => \Illuminate\Support\Facades\Route::has('k3.peralatan.index') ? 'k3.peralatan.index' : null, 'active' => request()->routeIs('k3.peralatan.*')],
         ['icon' => 'bi-calendar-check',   'label' => 'Program K3L', 'route' => \Illuminate\Support\Facades\Route::has('k3.program.index') ? 'k3.program.index' : null, 'active' => request()->routeIs('k3.program.*')],
-        ['icon' => 'bi-bar-chart-line',   'label' => 'Statistik'],
-    ];
+        ['icon' => 'bi-bar-chart-line',   'label' => 'Statistik', 'route' => \Illuminate\Support\Facades\Route::has('k3.statistik.index') ? 'k3.statistik.index' : null, 'active' => request()->routeIs('k3.statistik.*')],    ];
     $user = auth()->user();
     $inisial = strtoupper(mb_substr($user->name ?? 'K', 0, 1));
 @endphp

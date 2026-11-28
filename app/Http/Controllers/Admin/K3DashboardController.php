@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\K3Dokumen;
 use App\Models\K3Kesehatan;
+use App\Models\K3Statistik;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -29,7 +30,7 @@ use Illuminate\View\View;
  *  k3_program     : tahun, nama, status ('rencana'/'berjalan'/'selesai'), target_tanggal (dihitung untuk tahun berjalan)
  *  k3_sertifikat  : nama, nomor, tanggal_kedaluwarsa
  *  k3_agenda      : judul, pic, tanggal, waktu
- *  k3_pengaturan  : kunci, nilai   (kunci 'lti_terakhir' = tanggal insiden LTI terakhir)
+ *  k3_statistik   : tahun, bulan, manhour, fatality, lost_time (jam kerja aman dihitung dari sini)
  */
 class K3DashboardController extends Controller
 {
@@ -165,18 +166,31 @@ class K3DashboardController extends Controller
                 ->all();
         }
 
-        // ===== Jam Kerja Aman: dihitung sejak tanggal insiden LTI terakhir =====
-        $safeSince = null;
+        // ===== Jam Kerja Aman: total jam kerja sejak bulan LTI terakhir (dari rekap Statistik) =====
+        // null = belum ada rekap jam kerja sama sekali
+        $jamAman = null;
+        $ltiTerakhir = null; // contoh: "Maret 2026"
 
-        if (Schema::hasTable('k3_pengaturan')) {
-            $nilai = DB::table('k3_pengaturan')->where('kunci', 'lti_terakhir')->value('nilai');
+        if (Schema::hasTable('k3_statistik') && DB::table('k3_statistik')->exists()) {
+            $bulanLti = DB::table('k3_statistik')
+                ->whereRaw('(fatality + lost_time) > 0')
+                ->orderByDesc('tahun')->orderByDesc('bulan')
+                ->first();
 
-            if ($nilai) {
-                try {
-                    $safeSince = Carbon::parse($nilai, self::TZ)->toIso8601String();
-                } catch (\Throwable $e) {
-                    $safeSince = null;
-                }
+            // Bulan LTI itu sendiri tidak dihitung, hanya bulan-bulan sesudahnya
+            $jamAman = (int) DB::table('k3_statistik')
+                ->when($bulanLti, function ($q) use ($bulanLti) {
+                    $q->where(function ($w) use ($bulanLti) {
+                        $w->where('tahun', '>', $bulanLti->tahun)
+                          ->orWhere(function ($x) use ($bulanLti) {
+                              $x->where('tahun', $bulanLti->tahun)->where('bulan', '>', $bulanLti->bulan);
+                          });
+                    });
+                })
+                ->sum('manhour');
+
+            if ($bulanLti) {
+                $ltiTerakhir = (K3Statistik::NAMA_BULAN[$bulanLti->bulan] ?? $bulanLti->bulan) . ' ' . $bulanLti->tahun;
             }
         }
 
@@ -191,7 +205,7 @@ class K3DashboardController extends Controller
             'k3_program'    => 'Program K3L',
             'k3_sertifikat' => 'Sertifikat',
             'k3_agenda'     => 'Agenda',
-            'k3_pengaturan' => 'Pengaturan Jam Kerja Aman',
+            'k3_statistik'  => 'Statistik',
         ];
 
         $modulBelumAktif = [];
@@ -207,7 +221,8 @@ class K3DashboardController extends Controller
             'pengukuran_total'  => $pengukuranTotal,
             'titik_pengukuran'  => $titikPengukuran,
 
-            'safe_since'        => $safeSince,
+            'jam_aman'          => $jamAman,
+            'lti_terakhir'      => $ltiTerakhir,
 
             'apd_jenis'         => $apdJenis,
             'apd_stock'         => $apdStock,
@@ -252,6 +267,7 @@ class K3DashboardController extends Controller
             'bisaDokumen'     => Route::has('k3.dokumen.index'),
             'bisaKesehatan'   => Route::has('k3.kesehatan.index'),
             'bisaErgonomi'    => Route::has('k3.ergonomi.index'),
+            'bisaStatistik'   => Route::has('k3.statistik.index'),
         ]);
     }
 }

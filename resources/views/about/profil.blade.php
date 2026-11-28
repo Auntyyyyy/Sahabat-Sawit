@@ -13,22 +13,83 @@
         ['Bidang',  'Perkebunan & industri kelapa sawit'],
     ];
 
-    // Garis waktu: tahun besar, tanggal (opsional) di atasnya.
-    $tonggak = [
-        ['tahun' => '2008', 'tanggal' => null,      'teks' => 'Awal berdiri di lokasi yang hingga kini menjadi tempat beroperasinya perusahaan'],
-        ['tahun' => '2023', 'tanggal' => '14 Juli', 'teks' => 'Resmi mulai beroperasi'],
+    // Milestone perusahaan (urut dari yang terlama).
+    // tanggal = opsional (tampil di atas tahun), nomor = opsional (nomor sertifikat).
+    // foto = path di folder public TANPA ekstensi (jpg, jpeg, png, atau webp dicari otomatis).
+    // Kalau file belum ada, tahun itu tampil tanpa foto.
+    // fit = 'contain' untuk dokumen/sertifikat (tidak dipotong); tanpa 'fit' berarti foto dipotong memenuhi bingkai (cover).
+    // 'teks' boleh berisi HTML sederhana (mis. <i>) karena ditulis langsung di sini, bukan dari input pengguna.
+    $milestone = [
+        [
+            'tahun'   => '2008',
+            'foto'    => 'images/milestone/2008',
+            'tanggal' => null,
+            'judul'   => 'Pembelian Lahan',
+            'teks'    => 'Pembelian tanah dan pengurusan sertifikat.',
+            'nomor'   => null,
+        ],
+        [
+            'tahun'   => '2014',
+            'foto'    => 'images/milestone/2014',
+            'tanggal' => null,
+            'judul'   => 'Perubahan Status Lahan',
+            'teks'    => 'Lahan berubah status menjadi Areal Penggunaan Lain (APL). Izin usaha terbit dan pembangunan dilanjutkan.',
+            'nomor'   => null,
+        ],
+        [
+            'tahun'   => '2022',
+            'foto'    => 'images/milestone/2022',
+            'tanggal' => null,
+            'judul'   => 'Pembangunan Pabrik',
+            'teks'    => 'Pembangunan Pabrik Kelapa Sawit (PKS).',
+            'nomor'   => null,
+        ],
+        [
+            'tahun'   => '2023',
+            'foto'    => 'images/milestone/2023',
+            'tanggal' => '14 Juli',
+            'judul'   => 'Komisioning Pabrik',
+            'teks'    => 'Komisioning pabrik dengan kapasitas olah 45 ton per jam.',
+            'nomor'   => null,
+        ],
+        [
+            'tahun'   => '2025',
+            'foto'    => 'images/milestone/2025',
+            'fit'     => 'contain',
+            'tanggal' => null,
+            'judul'   => 'Sertifikat Halal',
+            'teks'    => 'Terbit Sertifikat Jaminan Produk Halal (SJPH) dari penyelenggara Jaminan Produk Halal.',
+            'nomor'   => 'IDE 14410023032130625',
+        ],
+        [
+            'tahun'   => '2026',
+            'foto'    => 'images/milestone/2026',
+            'fit'     => 'contain',
+            'tanggal' => null,
+            'judul'   => 'Sertifikat ISPO dan Peningkatan Kapasitas',
+            'teks'    => 'Terbit sertifikat <i>Indonesian Sustainable Palm Oil</i> (ISPO). Kapasitas olah ditingkatkan menjadi 60 ton per jam.',
+            'nomor'   => 'SPO.26171.TSI',
+        ],
     ];
+    // Cari file foto dengan ekstensi apa pun yang tersedia.
+    $cariFoto = function (?string $dasar) {
+        if (!$dasar) return null;
+        if (file_exists(public_path($dasar)) && is_file(public_path($dasar))) return $dasar;
+        foreach (['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'] as $e) {
+            if (file_exists(public_path($dasar . '.' . $e))) return $dasar . '.' . $e;
+        }
+        return null;
+    };
 @endphp
 
 <style>
-    /* Profil perusahaan — pengantar berfoto + garis waktu, lalu kisah dengan kutipan. Class berawalan "pf-". */
+    /* Profil perusahaan — pengantar berfoto, milestone, lalu kisah dengan kutipan. Class berawalan "pf-". */
     .pf-sec { --pf-gutter: max(clamp(1.25rem, 5vw, 3.5rem), calc((100vw - 80rem) / 2)); padding: clamp(3rem, 8vh, 5rem) var(--pf-gutter); scroll-margin-top: calc(var(--nav-h) + var(--tabs-h)); }
     .pf-dark { border-top: 1px solid rgba(242,244,236,.12); }
     .pf-deep { background: #0f2417; border-top: 1px solid rgba(242,244,236,.12); }
 
     .pf-label { font-size: .95rem; color: rgba(242,244,236,.6); }
     .pf-h2 { margin-top: .5rem; max-width: 20ch; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
-    .pf-h3 { margin-top: .5rem; font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
 
     /* Pengantar: foto berbingkai emas + teks */
     .pf-intro { overflow-x: clip; }
@@ -49,20 +110,36 @@
     .pf-tile dt { font-size: .85rem; color: rgba(242,244,236,.55); }
     .pf-tile dd { margin: .25rem 0 0; font-weight: 700; line-height: 1.3; }
 
-    /* Garis waktu ringkas (di dalam pengantar) */
-    .pf-timewrap { margin-top: clamp(3rem, 8vh, 4.5rem); padding-top: clamp(2rem, 5vh, 3rem); border-top: 1px solid rgba(242,244,236,.12); }
-    .pf-timeline { margin: 2rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .pf-ms { position: relative; padding: 0 0 0 1.75rem; border-left: 2px solid rgba(242,244,236,.22); }
-    .pf-ms::before { content: ''; position: absolute; left: -.5rem; top: .4rem; width: .9rem; height: .9rem; border-radius: 50%; background: #e3a72f; box-shadow: 0 0 0 4px #16321f; }
-    .pf-ms dt { margin: 0; }
-    .pf-day { display: block; font-size: .95rem; font-weight: 600; color: rgba(242,244,236,.6); }
-    .pf-year { display: block; font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.05em; color: #f2f4ec; }
-    .pf-ms dd { margin: .6rem 0 0; max-width: 24rem; color: rgba(242,244,236,.78); }
-    @media (min-width: 700px) {
-        .pf-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
-        .pf-ms { padding: 1.75rem 0 0; border-left: 0; border-top: 2px solid rgba(242,244,236,.22); }
-        .pf-ms::before { left: 0; top: -.5rem; }
-    }
+    /* Milestone: kartu bergeser ke samping saat halaman di-scroll (seperti "Mengapa Memilih SSRS"). Class berawalan "pf-hs". */
+    .pf-hs { --pf-gutter: max(clamp(1.25rem, 5vw, 3.5rem), calc((100vw - 80rem) / 2)); padding: clamp(3rem, 8vh, 5rem) var(--pf-gutter); border-top: 1px solid rgba(242,244,236,.12); scroll-margin-top: calc(var(--nav-h) + var(--tabs-h)); }
+    .pf-hs-title { margin: .5rem 0 0; font-size: clamp(2.2rem, 5.5vw, 4.25rem); font-weight: 800; line-height: 1; letter-spacing: -.045em; color: #f2f4ec; }
+    .pf-hs-view { margin: clamp(1.75rem, 4vh, 2.75rem) calc(var(--pf-gutter) * -1) 0; }
+
+    /* Dasar (HP, tablet, atau "reduce motion"): geser dengan jari/trackpad. */
+    .pf-hs-track { display: flex; gap: 1.25rem; padding: .5rem var(--pf-gutter) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pf-gutter); scrollbar-width: thin; perspective: 1000px; }
+    .pf-hs-bar { display: none; }
+
+    .pf-hs-card { position: relative; flex: 0 0 min(82vw, 19rem); display: flex; flex-direction: column; min-height: clamp(21rem, 52vh, 27rem); overflow: hidden; scroll-snap-align: start; border: 1px solid rgba(242,244,236,.14); border-radius: .75rem; background: linear-gradient(180deg, rgba(242,244,236,.1), rgba(242,244,236,.03)); transition: transform .18s ease-out; will-change: transform; }
+    .pf-hs-no { position: absolute; z-index: 2; top: 1rem; left: 1rem; padding: .35rem .7rem; border: 1px solid rgba(227,167,47,.6); border-radius: .4rem; background: rgba(15,36,23,.78); font-size: .95rem; font-weight: 800; letter-spacing: -.01em; color: #e3a72f; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .pf-hs-foto { position: relative; display: block; flex: 1 1 auto; min-height: 9rem; border-bottom: 1px solid rgba(242,244,236,.12); background: #0f2417; cursor: zoom-in; }
+    .pf-hs-foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+    .pf-hs-foto.is-contain img { box-sizing: border-box; padding: 3.25rem .75rem .75rem; object-fit: contain; }
+    .pf-hs-foto:focus-visible { outline: 2px solid #e3a72f; outline-offset: -4px; }
+    .pf-hs-body { margin-top: auto; padding: 1.25rem 1.4rem 1.5rem; }
+    .pf-hs-date { display: block; margin-bottom: .3rem; font-size: .85rem; font-weight: 600; color: rgba(242,244,236,.6); }
+    .pf-hs-card h3 { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; color: #f2f4ec; }
+    .pf-hs-card p { margin: .6rem 0 0; font-size: .95rem; line-height: 1.6; color: rgba(242,244,236,.78); }
+    .pf-hs-card .pf-hs-nomor { margin-top: .75rem; font-size: .8rem; color: rgba(242,244,236,.55); overflow-wrap: anywhere; }
+
+    /* Desktop: bagian ini "menempel" di layar, dan scroll ke bawah menggeser kartu ke samping. */
+    .pf-hs.is-pin { padding: 0; }
+    .pf-hs.is-pin .pf-hs-pin { position: sticky; top: calc(var(--nav-h) + var(--tabs-h)); display: flex; flex-direction: column; justify-content: center; height: calc(100vh - var(--nav-h) - var(--tabs-h)); height: calc(100dvh - var(--nav-h) - var(--tabs-h)); padding-left: var(--pf-gutter); overflow: hidden; }
+    .pf-hs.is-pin .pf-hs-head { padding-right: var(--pf-gutter); }
+    .pf-hs.is-pin .pf-hs-view { margin-left: 0; margin-right: 0; overflow: hidden; }
+    .pf-hs.is-pin .pf-hs-track { padding: .5rem 0 1rem; overflow: visible; scroll-snap-type: none; will-change: transform; }
+    .pf-hs.is-pin .pf-hs-card { flex-basis: clamp(17rem, 24vw, 21rem); }
+    .pf-hs.is-pin .pf-hs-bar { display: block; position: absolute; left: var(--pf-gutter); right: var(--pf-gutter); bottom: 1.25rem; height: 2px; background: rgba(242,244,236,.14); }
+    .pf-hs.is-pin .pf-hs-bar i { display: block; height: 100%; background: #e3a72f; transform-origin: left; transform: scaleX(var(--p, 0)); }
 
     /* Kisah perusahaan */
     .pf-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
@@ -87,7 +164,7 @@
         'chips' => true,
     ])
 
-    {{-- PENGANTAR: foto berbingkai + profil singkat + garis waktu ringkas --}}
+    {{-- PENGANTAR: foto berbingkai + profil singkat --}}
     <section class="pf-sec pf-intro">
         <div class="pf-intro-grid">
             <figure class="pf-photo">
@@ -112,22 +189,39 @@
                 </dl>
             </div>
         </div>
+    </section>
 
-        <div class="pf-timewrap" id="awal-perjalanan">
-            <p class="pf-label">Awal perjalanan</p>
-            <h3 class="pf-h3">Latar Belakang Perusahaan</h3>
+    {{-- MILESTONE: id "awal-perjalanan" dipertahankan agar tautan/tab yang sudah ada tetap berfungsi --}}
+    <section class="pf-hs" id="awal-perjalanan">
+        <div class="pf-hs-pin">
+            <div class="pf-hs-head">
+                <p class="pf-label">Jejak perjalanan</p>
+                <h2 class="pf-hs-title">Milestone Perusahaan</h2>
+            </div>
 
-            <dl class="pf-timeline">
-                @foreach($tonggak as $t)
-                <div class="pf-ms">
-                    <dt>
-                        @if($t['tanggal'])<span class="pf-day">{{ $t['tanggal'] }}</span>@endif
-                        <span class="pf-year">{{ $t['tahun'] }}</span>
-                    </dt>
-                    <dd>{{ $t['teks'] }}</dd>
+            <div class="pf-hs-view">
+                <div class="pf-hs-track" id="pfTrack">
+                    @foreach($milestone as $m)
+                    @php $foto = $cariFoto($m['foto'] ?? null); @endphp
+                    <article class="pf-hs-card" data-tilt="6">
+                        <span class="pf-hs-no">{{ $m['tahun'] }}</span>
+                        @if($foto)
+                        <a class="pf-hs-foto {{ ($m['fit'] ?? 'cover') === 'contain' ? 'is-contain' : '' }}" href="{{ asset($foto) }}" target="_blank" rel="noopener" aria-label="Buka foto {{ $m['judul'] }} ukuran penuh">
+                            <img src="{{ asset($foto) }}" alt="Dokumentasi {{ $m['judul'] }} tahun {{ $m['tahun'] }}" loading="lazy" draggable="false">
+                        </a>
+                        @endif
+                        <div class="pf-hs-body">
+                            @if($m['tanggal'])<span class="pf-hs-date">{{ $m['tanggal'] }} {{ $m['tahun'] }}</span>@endif
+                            <h3>{{ $m['judul'] }}</h3>
+                            <p>{!! $m['teks'] !!}</p>
+                            @if($m['nomor'])<p class="pf-hs-nomor">Nomor: {{ $m['nomor'] }}</p>@endif
+                        </div>
+                    </article>
+                    @endforeach
                 </div>
-                @endforeach
-            </dl>
+            </div>
+
+            <div class="pf-hs-bar" aria-hidden="true"><i></i></div>
         </div>
     </section>
 
@@ -163,4 +257,65 @@
     </section>
 
 </div>
+<script>
+    // Milestone: di desktop bagian ini menempel di layar dan scroll menggeser kartu ke samping.
+    // Di HP/tablet atau dengan "reduce motion", kartu digeser dengan jari seperti biasa.
+    (function () {
+        var sec = document.getElementById('awal-perjalanan');
+        var track = document.getElementById('pfTrack');
+        if (!sec || !track) return;
+
+        var pin = sec.querySelector('.pf-hs-pin');
+        var view = sec.querySelector('.pf-hs-view');
+        var fill = sec.querySelector('.pf-hs-bar i');
+        var cards = Array.prototype.slice.call(track.children);
+        var mq = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+        var on = false, shift = 0, stickyTop = 0, ticking = false;
+
+        function setup() {
+            on = mq.matches;
+            sec.classList.toggle('is-pin', on);
+            if (!on) { sec.style.height = ''; track.style.transform = ''; return; }
+
+            var cs = getComputedStyle(pin);
+            stickyTop = parseFloat(cs.top) || 0;
+            var gutter = parseFloat(cs.paddingLeft) || 0;
+            var last = cards[cards.length - 1];
+            shift = Math.max(0, last.offsetLeft + last.offsetWidth + gutter - view.clientWidth);
+            sec.style.height = (pin.offsetHeight + shift) + 'px';
+            update();
+        }
+        function update() {
+            if (!on) return;
+            var p = shift ? (stickyTop - sec.getBoundingClientRect().top) / shift : 0;
+            p = Math.max(0, Math.min(1, p));
+            track.style.transform = 'translate3d(' + (-p * shift) + 'px,0,0)';
+            if (fill) fill.parentNode.style.setProperty('--p', p);
+        }
+
+        window.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () { update(); ticking = false; });
+        }, { passive: true });
+        window.addEventListener('resize', setup);
+        window.addEventListener('load', setup);
+        if (mq.addEventListener) mq.addEventListener('change', setup);
+        setup();
+
+        // Efek miring halus saat kursor di atas kartu (hanya perangkat dengan mouse).
+        if (window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+            cards.forEach(function (card) {
+                var max = parseFloat(card.dataset.tilt) || 6;
+                card.addEventListener('pointermove', function (e) {
+                    var r = card.getBoundingClientRect();
+                    var x = (e.clientX - r.left) / r.width - .5;
+                    var y = (e.clientY - r.top) / r.height - .5;
+                    card.style.transform = 'perspective(900px) rotateX(' + (-y * max * 2) + 'deg) rotateY(' + (x * max * 2) + 'deg)';
+                });
+                card.addEventListener('pointerleave', function () { card.style.transform = ''; });
+            });
+        }
+    })();
+</script>
 @endsection

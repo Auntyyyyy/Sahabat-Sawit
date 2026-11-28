@@ -7,7 +7,6 @@
 {{-- Foto sementara: ganti nama file di sini setelah foto asli terkumpul (file ada di public/images). --}}
 @php
     $fotoHero  = 'pasir.jpeg';
-    $fotoPilar = '';
     $fotoAngka = '';
 @endphp
 
@@ -47,22 +46,22 @@
     .sb-statement { background: #0f2417; text-align: center; }
     .sb-statement p { margin: 0 auto; max-width: 26em; font-size: clamp(1.6rem, 3.8vw, 3.2rem); font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
 
-    /* Pilar: section terang sebagai jeda, judul + foto menempel di kiri */
+    /* Pilar: section terang sebagai jeda; judul + pengantar di atas, kotak-kotak kecil berjajar di bawahnya */
     .sb-light { background: var(--krem); color: var(--hijau); }
     .sb-light .sb-label { color: rgba(22,50,31,.6); }
-    .sb-split { display: grid; grid-template-columns: 1fr; gap: 3rem; }
-    @media (min-width: 900px) { .sb-split { grid-template-columns: 5fr 7fr; gap: 5rem; align-items: start; } .sb-sticky { position: sticky; top: 7rem; } }
-    .sb-photo-tall { display: block; width: 100%; margin-top: 2.5rem; aspect-ratio: 4 / 5; object-fit: cover; border-radius: .25rem; background: linear-gradient(145deg, var(--hijau-muda), var(--hijau)); }
-    /* Pilar: kartu bernomor (susunan 2 kolom; pilar terakhir melebar bila jumlahnya ganjil) */
-    .sb-pillars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    @media (min-width: 640px) { .sb-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-pil:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-    .sb-pil { position: relative; display: flex; flex-direction: column; padding: 1.75rem 1.5rem; border: 1px solid rgba(22,50,31,.14); border-radius: .5rem; background: #fff; transition: transform .3s, border-color .3s, box-shadow .3s; }
-    .sb-pil::before { content: ''; position: absolute; left: 1.5rem; top: -1px; width: 2.5rem; height: 3px; background: var(--emas); }
-    .sb-pil-no { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; border-radius: .35rem; background: var(--hijau); color: var(--emas); font-size: 1.2rem; font-weight: 800; line-height: 1; }
-    .sb-pil h3 { margin-top: 1.1rem; font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
-    .sb-pil p { margin-top: .6rem; font-size: .95rem; color: rgba(22,50,31,.78); }
+    .sb-light .sb-p { color: rgba(22,50,31,.75); }
+    .sb-pil-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3rem; align-items: end; }
+    @media (min-width: 900px) { .sb-pil-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sb-pil-head .sb-p { margin-top: 0; justify-self: end; } }
+
+    /* Kotak pilar: kompak, otomatis menyesuaikan jumlah kolom (5 sejajar di desktop lebar) */
+    .sb-pillars { list-style: none; margin: clamp(1.75rem, 4vh, 2.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 1rem; }
+    .sb-pil { position: relative; display: flex; flex-direction: column; padding: 1.25rem 1.15rem 1.3rem; border: 1px solid rgba(22,50,31,.14); border-radius: .5rem; background: #fff; transition: transform .3s, border-color .3s, box-shadow .3s; }
+    .sb-pil::before { content: ''; position: absolute; left: 1.15rem; top: -1px; width: 2rem; height: 3px; background: var(--emas); }
+    .sb-pil-no { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: .3rem; background: var(--hijau); color: var(--emas); font-size: .95rem; font-weight: 800; line-height: 1; }
+    .sb-pil h3 { margin-top: .9rem; font-size: 1.05rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+    .sb-pil p { margin-top: .5rem; font-size: .85rem; line-height: 1.55; color: rgba(22,50,31,.75); }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        .sb-pil:hover { transform: translateY(-4px); border-color: var(--hijau-muda); box-shadow: 0 18px 36px rgba(22,50,31,.12); }
+        .sb-pil:hover { transform: translateY(-3px); border-color: var(--hijau-muda); box-shadow: 0 12px 24px rgba(22,50,31,.1); }
     }
 
     /* Angka: pita lebar berlatar foto, angka raksasa rata tengah */
@@ -164,24 +163,28 @@
         </p>
     </section>
 
-    {{-- PILAR (section terang) --}}
+    {{-- PILAR (section terang): judul + pengantar di atas, kotak-kotak kecil di bawahnya --}}
     <section class="sb-sec sb-light">
-        <div class="sb-split">
-            <div class="sb-sticky">
+        <div class="sb-pil-head">
+            <div>
                 <p class="sb-label">Fondasi kami</p>
                 <h2 class="sb-h2">Pilar Keberlanjutan</h2>
-                <img class="sb-photo-tall" src="{{ asset('images/' . $fotoPilar) }}" alt="" loading="lazy" onerror="this.style.display='none'">
             </div>
-            <ul class="sb-pillars">
-                @foreach($pillars as $pillar)
-                <li class="sb-pil">
-                    <span class="sb-pil-no" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                    <h3>{{ $pillar['title'] }}</h3>
-                    <p>{{ $pillar['desc'] }}</p>
-                </li>
-                @endforeach
-            </ul>
+            <p class="sb-p">
+                Pilar-pilar ini menjadi pegangan kami dalam setiap langkah, mulai dari menjaga lingkungan
+                dan melindungi pekerja hingga membangun hubungan baik dengan masyarakat serta menjalankan usaha secara jujur.
+            </p>
         </div>
+
+        <ol class="sb-pillars">
+            @foreach($pillars as $pillar)
+            <li class="sb-pil">
+                <span class="sb-pil-no" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                <h3>{{ $pillar['title'] }}</h3>
+                <p>{{ $pillar['desc'] }}</p>
+            </li>
+            @endforeach
+        </ol>
     </section>
 
     {{-- ANGKA (pita foto lebar) --}}

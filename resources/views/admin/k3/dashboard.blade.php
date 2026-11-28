@@ -81,12 +81,25 @@
 
         <div class="k3-hero-safe">
             <div class="k3-hero-safe-label">Jam Kerja Aman (Safe Manhours)</div>
-            @if ($stats['safe_since'])
-                <div class="k3-hero-safe-timer" data-since="{{ $stats['safe_since'] }}">0 hari 00:00:00</div>
-                <span class="k3-pill pill-white"><i class="bi bi-shield-check"></i> LTI Free Shift Ongoing</span>
+            @if ($stats['jam_aman'] !== null)
+                <div class="k3-hero-safe-timer">{{ number_format($stats['jam_aman'], 0, ',', '.') }} <span style="font-size:1rem">jam</span></div>
+                <span class="k3-pill pill-white">
+                    <i class="bi bi-shield-check"></i>
+                    @if ($stats['lti_terakhir'])
+                        Sejak LTI terakhir ({{ $stats['lti_terakhir'] }})
+                    @else
+                        Belum ada LTI tercatat
+                    @endif
+                </span>
             @else
-                <div class="k3-hero-safe-timer">Belum diatur</div>
-                <span class="k3-pill pill-white"><i class="bi bi-info-circle"></i> Isi tanggal insiden LTI terakhir</span>
+                <div class="k3-hero-safe-timer">Belum ada data</div>
+                @if ($bisaStatistik)
+                    <a href="{{ route('k3.statistik.index') }}" class="k3-pill pill-white text-decoration-none">
+                        <i class="bi bi-info-circle"></i> Isi rekap jam kerja di menu Statistik
+                    </a>
+                @else
+                    <span class="k3-pill pill-white"><i class="bi bi-info-circle"></i> Isi rekap jam kerja di menu Statistik</span>
+                @endif
             @endif
         </div>
     </section>
