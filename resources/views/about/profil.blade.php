@@ -80,6 +80,10 @@
         }
         return null;
     };
+
+    // Foto untuk bagian "Perjalanan kami" (di bawah judul). Simpan di public/images/perjalanan.jpg
+    // (atau .jpeg / .png / .webp). Selama file belum ada, bingkai foto tidak ditampilkan.
+    $fotoKisah = $cariFoto('images/perjalanan');
 @endphp
 
 <style>
@@ -141,19 +145,33 @@
     .pf-hs.is-pin .pf-hs-bar { display: block; position: absolute; left: var(--pf-gutter); right: var(--pf-gutter); bottom: 1.25rem; height: 2px; background: rgba(242,244,236,.14); }
     .pf-hs.is-pin .pf-hs-bar i { display: block; height: 100%; background: #e3a72f; transform-origin: left; transform: scaleX(var(--p, 0)); }
 
-    /* Kisah perusahaan */
+    /* Kisah perusahaan: judul + foto menempel di kiri, linimasa bab di kanan */
+    .pf-clip { overflow-x: clip; }
     .pf-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
     @media (min-width: 900px) {
         .pf-story { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; align-items: start; }
         .pf-sticky { position: sticky; top: calc(var(--nav-h) + var(--tabs-h) + 1.5rem); }
     }
-    .pf-prose { max-width: 42rem; font-size: 1.08rem; line-height: 1.8; text-align: justify; text-justify: inter-word; hyphens: auto; color: rgba(242,244,236,.8); }
-    .pf-prose p + p { margin-top: 1.4rem; }
-    .pf-prose strong { color: #f2f4ec; }
-    .pf-prose .pf-first { font-size: 1.3rem; line-height: 1.6; color: #f2f4ec; }
-    .pf-quote { margin: 2rem 0; padding: .25rem 0 .25rem 1.5rem; border-left: 3px solid #e3a72f; text-align: left; hyphens: none; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; line-height: 1.2; letter-spacing: -.03em; color: #f2f4ec; }
-    .pf-milestone { margin-top: 2rem; padding: 1.5rem; border: 1px solid rgba(227,167,47,.4); border-radius: .5rem; background: rgba(227,167,47,.08); }
+    .pf-pfoto { position: relative; isolation: isolate; margin: 2rem 0 0; }
+    .pf-pfoto::before { content: ''; position: absolute; z-index: -1; inset: 1rem -1rem -1rem 1rem; border: 2px solid #e3a72f; border-radius: .5rem; }
+    .pf-pfoto img { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 44vh; object-fit: cover; border-radius: .5rem; background: linear-gradient(145deg, #2f5a3a, #16321f); }
+
+    .pf-tl { --tl: 1; position: relative; list-style: none; margin: 0; padding: 0 0 0 3.5rem; max-width: 42rem; }
+    .pf-tl::before, .pf-tl::after { content: ''; position: absolute; left: 1.1rem; top: .4rem; bottom: .4rem; width: 2px; }
+    .pf-tl::before { background: rgba(242,244,236,.14); }
+    .pf-tl::after { background: #e3a72f; transform-origin: top; transform: scaleY(var(--tl)); transition: transform .25s ease-out; }
+    .pf-tl > li { position: relative; padding-bottom: 2.75rem; }
+    .pf-tl > li:last-child { padding-bottom: 0; }
+    .pf-tl-no { position: absolute; left: -3.5rem; top: -.15rem; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #e3a72f; background: #e3a72f; color: #16321f; font-size: .8rem; font-weight: 800; z-index: 1; transition: background .3s, color .3s, border-color .3s; }
+    .pf-js .pf-tl > li[data-pf-step]:not(.is-on) .pf-tl-no { background: #0f2417; color: rgba(242,244,236,.5); border-color: rgba(242,244,236,.25); }
+    .pf-tl-tag { margin: 0 0 .5rem; font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e3a72f; }
+    .pf-tl p { margin: 0; font-size: 1.05rem; line-height: 1.75; text-align: left; color: rgba(242,244,236,.8); }
+    .pf-tl strong { color: #f2f4ec; }
+    .pf-tl .pf-first { font-size: 1.25rem; line-height: 1.6; color: #f2f4ec; }
+    .pf-quote { margin: 0; padding: .25rem 0 .25rem 1.5rem; border-left: 3px solid #e3a72f; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; line-height: 1.2; letter-spacing: -.03em; color: #f2f4ec; }
+    .pf-milestone { padding: 1.5rem; border: 1px solid rgba(227,167,47,.4); border-radius: .5rem; background: rgba(227,167,47,.08); }
     .pf-milestone p { margin: 0; color: rgba(242,244,236,.9); }
+    @media (prefers-reduced-motion: reduce) { .pf-tl::after { transition: none; } }
 </style>
 
 <div class="ab">
@@ -225,34 +243,58 @@
         </div>
     </section>
 
-    {{-- KISAH PERUSAHAAN --}}
-    <section class="pf-sec pf-deep">
+    {{-- KISAH PERUSAHAAN: judul + foto menempel di kiri, linimasa bab di kanan --}}
+    <section class="pf-sec pf-deep pf-clip" id="kisah-perusahaan">
         <div class="pf-story">
             <div class="pf-sticky">
                 <p class="pf-label">Perjalanan kami</p>
                 <h2 class="pf-h2">Dari Langkah Sederhana</h2>
+                @if($fotoKisah)
+                <figure class="pf-pfoto">
+                    <img src="{{ asset($fotoKisah) }}" alt="Perjalanan PT. Sahabat Sawit Rokan Sejahtera" loading="lazy" onerror="this.closest('.pf-pfoto').style.display='none'">
+                </figure>
+                @endif
             </div>
 
-            <div class="pf-prose" lang="id">
-                <p class="pf-first">
-                    Perjalanan <strong>PT. Sahabat Sawit Rokan Sejahtera (SSRS)</strong> berawal dari sebuah langkah sederhana yang penuh keyakinan. Didirikan oleh Siswaja Muljadi, PT. SSRS mulai berdiri di lokasi yang hingga kini menjadi tempat beroperasinya perusahaan sejak tahun 2008.
-                </p>
-
-                <blockquote class="pf-quote">“Sebuah langkah sederhana yang penuh keyakinan.”</blockquote>
-
-                <p>
-                    Sebelum mendirikan PT. SSRS, Siswaja Muljadi telah lebih dahulu berkecimpung dalam dunia kelapa sawit sebagai pemasok Tandan Buah Segar (TBS) kepada PT. Sawit Riau Makmur, salah satu Pabrik Kelapa Sawit (PKS) yang berlokasi di Desa Teluk Mega, Kecamatan Tanah Putih, Kabupaten Rokan Hilir.
-                </p>
-                <p>
-                    Berbekal pengalaman, pemahaman terhadap industri kelapa sawit, serta semangat untuk terus berkembang, perjalanan tersebut kemudian menjadi titik awal berdirinya PT. SSRS. Dari sebuah langkah awal yang sederhana, perusahaan terus bertumbuh dan membangun fondasi untuk menjadi bagian dari perkembangan industri kelapa sawit di Kabupaten Rokan Hilir.
-                </p>
-
-                <div class="pf-milestone">
-                    <p>
-                        Setelah melalui berbagai proses perkembangan, <strong>PT. Sahabat Sawit Rokan Sejahtera resmi mulai beroperasi pada 14 Juli 2023</strong>, menjadi salah satu tonggak penting dalam perjalanan dan perkembangan perusahaan.
+            <ol class="pf-tl" id="pfTl" lang="id">
+                <li data-pf-step>
+                    <span class="pf-tl-no" aria-hidden="true">01</span>
+                    <p class="pf-tl-tag">2008</p>
+                    <p class="pf-first">
+                        Perjalanan <strong>PT. Sahabat Sawit Rokan Sejahtera (SSRS)</strong> berawal dari sebuah langkah sederhana yang penuh keyakinan. Didirikan oleh Siswaja Muljadi, PT. SSRS mulai berdiri di lokasi yang hingga kini menjadi tempat beroperasinya perusahaan sejak tahun 2008.
                     </p>
-                </div>
-            </div>
+                </li>
+
+                <li>
+                    <blockquote class="pf-quote">“Sebuah langkah sederhana yang penuh keyakinan.”</blockquote>
+                </li>
+
+                <li data-pf-step>
+                    <span class="pf-tl-no" aria-hidden="true">02</span>
+                    <p class="pf-tl-tag">Sebelum SSRS</p>
+                    <p>
+                        Sebelum mendirikan PT. SSRS, Siswaja Muljadi telah lebih dahulu berkecimpung dalam dunia kelapa sawit sebagai pemasok Tandan Buah Segar (TBS) kepada PT. Sawit Riau Makmur, salah satu Pabrik Kelapa Sawit (PKS) yang berlokasi di Desa Teluk Mega, Kecamatan Tanah Putih, Kabupaten Rokan Hilir.
+                    </p>
+                </li>
+
+                <li data-pf-step>
+                    <span class="pf-tl-no" aria-hidden="true">03</span>
+                    <p class="pf-tl-tag">Titik awal</p>
+                    <p>
+                        Berbekal pengalaman, pemahaman terhadap industri kelapa sawit, serta semangat untuk terus berkembang, perjalanan tersebut kemudian menjadi titik awal berdirinya PT. SSRS. Dari sebuah langkah awal yang sederhana, perusahaan terus bertumbuh dan membangun fondasi untuk menjadi bagian dari perkembangan industri kelapa sawit di Kabupaten Rokan Hilir.
+                    </p>
+                </li>
+
+                <li data-pf-step>
+                    <span class="pf-tl-no" aria-hidden="true">04</span>
+                    <p class="pf-tl-tag">14 Juli 2023</p>
+                    <div class="pf-milestone">
+                        <p>
+                            Setelah melalui berbagai proses perkembangan, <strong>PT. Sahabat Sawit Rokan Sejahtera resmi mulai beroperasi pada 14 Juli 2023</strong>, menjadi salah satu tonggak penting dalam perjalanan dan perkembangan perusahaan.
+                        </p>
+                    </div>
+                </li>
+            </ol>
         </div>
     </section>
 
@@ -316,6 +358,38 @@
                 card.addEventListener('pointerleave', function () { card.style.transform = ''; });
             });
         }
+    })();
+</script>
+<script>
+    // Perjalanan kami: penanda bab menyala dan garis emas memanjang mengikuti scroll.
+    // Tanpa JavaScript atau dengan "reduce motion", semua bab tampil menyala.
+    (function () {
+        var sec = document.getElementById('kisah-perusahaan');
+        var tl = document.getElementById('pfTl');
+        if (!sec || !tl) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var items = Array.prototype.slice.call(tl.querySelectorAll('[data-pf-step]'));
+        sec.classList.add('pf-js');
+        var ticking = false;
+
+        function update() {
+            var vh = window.innerHeight, r = tl.getBoundingClientRect(), lastY = 0;
+            items.forEach(function (it) {
+                var t = it.getBoundingClientRect().top;
+                if (t < vh * 0.62) { it.classList.add('is-on'); lastY = Math.max(lastY, t - r.top + 18); }
+                else { it.classList.remove('is-on'); }
+            });
+            tl.style.setProperty('--tl', Math.min(1, Math.max(0, lastY / (r.height || 1))));
+        }
+        window.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () { update(); ticking = false; });
+        }, { passive: true });
+        window.addEventListener('resize', update);
+        window.addEventListener('load', update);
+        update();
     })();
 </script>
 @endsection
