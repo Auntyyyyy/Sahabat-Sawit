@@ -19,8 +19,6 @@
                 <a href="{{ route('career') }}" class="nav-link transition-colors duration-300 {{ request()->routeIs('career*') ? 'nav-link-active font-semibold' : '' }}">{{ app()->getLocale() == 'en' ? 'Careers' : 'Karir' }}</a>
                 <a href="{{ route('contact') }}" class="nav-link transition-colors duration-300 {{ request()->routeIs('contact') ? 'nav-link-active font-semibold' : '' }}">{{ __('messages.nav_kontak') }}</a>
 
-                <!-- Menu Media (Desktop) — dropdown: Berita & Galeri Kegiatan, Pengetahuan -->
-                <!-- Terbuka otomatis saat kursor diarahkan / disentuh, tidak perlu klik panah -->
                 <div id="media-menu-wrap" class="relative">
                     <button id="media-menu-btn" type="button"
                             class="media-menu-btn nav-link flex items-center gap-1 transition-colors duration-300 {{ request()->routeIs('media.*') ? 'nav-link-active font-semibold' : '' }}"

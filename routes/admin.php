@@ -51,10 +51,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [AdminAuthController::class, 'showLoginForm'])->name('login');
         Route::post('login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
-        Route::get('register', [AdminAuthController::class, 'showRegisterForm'])->name('register');
-        Route::post('register', [AdminAuthController::class, 'register'])->name('register.store');
-        Route::get('auth/google', [AdminAuthController::class, 'redirectToGoogle'])->name('google.redirect');
-Route::get('auth/google/callback', [AdminAuthController::class, 'handleGoogleCallback'])->middleware('throttle:10,1')->name('google.callback');
     });
 
     // Logout sengaja TANPA middleware 'auth' dan 'admin': semua role (admin, hr, general_officer)
