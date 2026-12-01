@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\PerformaController;
 use App\Http\Controllers\Admin\PengetahuanKategoriController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\PasswordController;
+use App\Http\Middleware\EnsurePasswordChanged;
 
 // Dashboard HR
 use App\Http\Controllers\Admin\HrDashboardController;
@@ -43,6 +45,12 @@ use App\Http\Controllers\Admin\PersonaliaPerformanceController;
 use App\Http\Controllers\Admin\DokumenKepegawaianController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
+
+    // Ganti password: boleh dibuka semua peran yang sudah login
+    Route::middleware('auth')->group(function () {
+        Route::get('ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
+        Route::put('ganti-password', [PasswordController::class, 'update'])->name('password.update');
+    });
 
     Route::get('/', function () {
         return redirect()->route(auth()->check() ? 'admin.dashboard' : 'admin.login');

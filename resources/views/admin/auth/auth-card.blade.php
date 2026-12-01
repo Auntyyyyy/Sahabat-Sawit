@@ -96,8 +96,8 @@
             <form method="POST" action="{{ route('admin.login') }}">
                 @csrf
                 <div class="field">
-                    <label for="login-email">Email</label>
-                    <input type="email" id="login-email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" name="username" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
                 </div>
                 <div class="field">
                     <label for="login-password">Password</label>

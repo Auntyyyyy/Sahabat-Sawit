@@ -31,34 +31,36 @@ class AdminAuthController extends Controller
         return view('admin.auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
-    {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+        public function login(Request $request): RedirectResponse
+        {
+            // Samakan huruf: "HRD.sahabatsawit" dianggap sama dengan "hrd.sahabatsawit"
+            $request->merge(['username' => strtolower(trim((string) $request->input('username')))]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+            $credentials = $request->validate([
+                'username' => ['required', 'string'],
+                'password' => ['required'],
+            ]);
 
-            $user = Auth::user();
+            if (Auth::attempt($credentials, $request->boolean('remember'))) {
+                $request->session()->regenerate();
 
-            if (! in_array($user->role, $this->allowedRoles, true)) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+                $user = Auth::user();
 
-                return back()->withErrors(['email' => 'Akun ini tidak memiliki akses ke panel.']);
+                if (! in_array($user->role, $this->allowedRoles, true)) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    return back()->withErrors(['username' => 'Akun ini tidak memiliki akses ke panel.']);
+                }
+
+                return $this->redirectByRole($user);
             }
 
-            return $this->redirectByRole($user);
+            return back()->withErrors([
+                'username' => 'Username atau password salah.',
+            ])->onlyInput('username');
         }
-
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
-    }
-
     /**
      * Logout untuk semua role (admin, hr, general_officer, k3, personalia).
      * Setelah keluar, pengguna kembali ke halaman login.
