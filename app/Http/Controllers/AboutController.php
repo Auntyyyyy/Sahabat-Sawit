@@ -9,49 +9,29 @@ class AboutController extends Controller
      * Dipindahkan jadi property supaya bisa dipakai ulang tanpa duplikasi
      * kalau nanti dibutuhkan di tempat lain juga.
      */
-    protected function organisasiData(): array
+protected function organisasiData(): array
     {
+        // level: 0 = Komisaris | 1 = Direksi | 2 = Direktur | 3 = Manajer
+        // Foto asli: tambahkan 'foto' => 'nama-file.jpg' (file di public/images/struktur/).
+        // Anggota wanita: tambahkan 'jk' => 'p' (untuk siluet bawaan, selama foto belum ada).
         return [
-            // Level 1 — Pimpinan tertinggi
-            ['nama' => 'Siswaja Muljadi',           'jabatan' => 'President Director',                 'photo' => 'direktur.jpg',      'level' => 1],
+            // Komisaris
+            ['nama' => 'Chrystien',       'jabatan' => 'Komisaris', 'level' => 0],
+            ['nama' => 'Rosida Mulyadi',  'jabatan' => 'Komisaris', 'level' => 0],
+            ['nama' => 'Chandra Wiranto', 'jabatan' => 'Komisaris', 'level' => 0],
+            ['nama' => 'Akam',            'jabatan' => 'Komisaris', 'level' => 0],
 
-            // Level 2 — Direksi
-            ['nama' => 'Hendra Firman',             'jabatan' => 'Director',                           'photo' => 'contoh.jpeg',       'level' => 2],
+            // Direksi
+            ['nama' => 'Siswaja Muljadi', 'jabatan' => 'Direktur Utama', 'level' => 1],
+            ['nama' => 'Hendra Firman',   'jabatan' => 'Direktur', 'level' => 1],
 
-            // Level 3 — Manajer
-            ['nama' => 'Muhammad Yulianus',         'jabatan' => 'Human Resources Manager',             'photo' => 'manajer-keu.jpg',   'level' => 3],
-            ['nama' => 'Suparno',                   'jabatan' => 'Mill Manager',                        'photo' => 'kepala-kebun.jpg',  'level' => 3],
-            ['nama' => 'M. Andri Taufan Pakpahan',  'jabatan' => 'Accounting Manager',                  'photo' => 'direktur.jpg',      'level' => 3],
-
-            // Level 4 — Kepala & Supervisor
-            ['nama' => 'Widiyanto',                 'jabatan' => 'Head of Administration',              'photo' => 'contoh.jpeg',       'level' => 4],
-            ['nama' => 'Nilawati',                  'jabatan' => 'Head of Accounting',                  'photo' => 'manajer-keu.jpg',   'level' => 4],
-            ['nama' => 'Dirga Wahyu Adinata',       'jabatan' => 'HSE, SSN & TTP Supervisor',           'photo' => 'kepala-kebun.jpg',  'level' => 4],
-            ['nama' => 'Salom Marbun',              'jabatan' => 'Grading Supervisor',                  'photo' => 'manajer-keu.jpg',   'level' => 4],
-            ['nama' => 'Palmer Silalahi',           'jabatan' => 'Grading Supervisor',                  'photo' => 'contoh.jpeg',       'level' => 4],
-            ['nama' => 'Muhammad Ikhsan',           'jabatan' => 'Process I Supervisor',                'photo' => 'manajer-keu.jpg',   'level' => 4],
-            ['nama' => 'Agus Santoso',              'jabatan' => 'Process II Supervisor',               'photo' => 'kepala-kebun.jpg',  'level' => 4],
-            ['nama' => 'Dahril',                    'jabatan' => 'Maintenance Supervisor ',             'photo' => 'manajer-keu.jpg',   'level' => 4],
-
-            // Level 5 — Officer & Staf
-            ['nama' => 'Ilham Saleh',             'jabatan' => 'Grading Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'M. Irsyad Asnan',             'jabatan' => 'Process 1 Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Subriadi Nasution',             'jabatan' => 'Process 2 Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Rudianto Syam',             'jabatan' => 'Laboratory Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Asro Nafis Maldini',             'jabatan' => 'Store Officer',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Heri Munthe',             'jabatan' => 'Maintenance Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Joni Harahap',             'jabatan' => 'Electrical Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'MHD. Guntur NST',             'jabatan' => 'Production Transport Foreman',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Elisa Mutiara',             'jabatan' => 'Human Resources & ISPO Officer',      'photo' => 'manajer-keu.jpg',   'level' => 5],
-            ['nama' => 'Ihsanul Ramadhan Rasyid',   'jabatan' => 'Civil & IT Support Officer',          'photo' => 'kepala-kebun.jpg',  'level' => 5],
-            ['nama' => 'Tia Mandasari',   'jabatan' => 'Cashier',          'photo' => 'kepala-kebun.jpg',  'level' => 5],
-            ['nama' => 'Rini Handia Kusuma',   'jabatan' => 'Purchasing Officer',          'photo' => 'kepala-kebun.jpg',  'level' => 5],
-            ['nama' => 'Kevin Jordi Matondang',   'jabatan' => 'Logistic Officer',          'photo' => 'kepala-kebun.jpg',  'level' => 5],
-            ['nama' => 'Marco Susanto',   'jabatan' => 'Trading Officer',          'photo' => 'kepala-kebun.jpg',  'level' => 5],
-            // tambahkan sesuai jumlah anggota tim — jangan lupa isi 'level'
+            // Manajer
+            ['nama' => 'Suparno',                  'jabatan' => 'Manajer Pabrik',              'level' => 3],
+            ['nama' => 'Muhammad Yulianus',        'jabatan' => 'Manajer Sumber Daya Manusia', 'level' => 3],
+            ['nama' => 'M. Andri Taufan Pakpahan', 'jabatan' => 'Manajer Akuntansi',           'level' => 3],
         ];
     }
-
+    
     /**
      * Data sertifikasi — dipakai oleh method sertifikasi().
      */

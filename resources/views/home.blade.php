@@ -131,6 +131,12 @@
     /* Cadangan: tanpa pin (kurangi gerakan / kartu muat di layar) → baris biasa yang bisa digeser */
     .hm-hscroll.is-native .hm-hscroll-pin { position: static; height: auto; overflow: visible; padding: clamp(4rem, 10vh, 7rem) 0; }
     .hm-hscroll.is-native .hm-hscroll-track { width: auto; overflow-x: auto; }
+    /* HP dan tablet kecil: kartu disusun ke bawah, satu kolom (tanpa geser ke samping) */
+    @media (max-width: 899px) {
+        .hm-hscroll.is-native .hm-hscroll-pin { padding: clamp(3rem, 8vh, 4.5rem) 0; }
+        .hm-hscroll.is-native .hm-hscroll-track { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: auto; overflow: visible; }
+        .hm-hscroll.is-native .hm-adv { flex: none; aspect-ratio: auto; justify-content: flex-start; gap: 1.5rem; padding: 1.25rem; }
+    }
 
     /* Produk unggulan (teaser) */
     .hm-prods { margin-top: clamp(2rem, 5vh, 3.5rem); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
@@ -440,12 +446,14 @@
 </script>
 
 <script>
-    // Keunggulan: selama section menempel di layar, scroll ke bawah menggeser kartu ke kiri.
+    // Keunggulan: di layar lebar, selama section menempel, scroll ke bawah menggeser kartu ke kiri.
+    // Di HP dan tablet kecil (di bawah 900 px), kartu disusun ke bawah tanpa efek menempel.
     (function () {
         const sec = document.getElementById('hmKeunggulan');
         const track = document.getElementById('hmTrack');
         if (!sec || !track) return;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const narrow = window.matchMedia('(max-width: 899px)');
         let dist = 0;
 
         function update() {
@@ -459,8 +467,12 @@
             sec.classList.remove('is-native');
             track.style.transform = '';
             sec.style.height = '';
+            if (narrow.matches || reduce.matches) {
+                sec.classList.add('is-native');
+                return;
+            }
             dist = Math.max(0, track.scrollWidth - window.innerWidth);
-            if (reduce.matches || dist < 8) {
+            if (dist < 8) {
                 sec.classList.add('is-native');
                 return;
             }

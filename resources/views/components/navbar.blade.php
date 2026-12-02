@@ -1,3 +1,9 @@
+{{-- Nama menu "Media" (ditulis sekali di sini, dipakai di menu desktop dan mobile).
+     Mau diganti? Cukup ubah dua teks di bawah (Indonesia / Inggris). --}}
+@php
+    $mediaLabel = app()->getLocale() == 'en' ? 'Publications' : 'Publikasi';
+@endphp
+
 <header id="main-navbar" class="site-navbar fixed top-0 left-0 w-full z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="navbar-shell flex items-center justify-between h-20 navbar-row">
@@ -17,13 +23,12 @@
                 <a href="{{ route('products') }}" class="nav-link px-2 py-1.5 rounded-md transition-colors {{ request()->routeIs('products*') ? 'nav-link-active font-semibold' : '' }}">{{ __('messages.nav_produk') }}</a>
                 <a href="{{ route('sustainability') }}" class="nav-link transition-colors duration-300 {{ request()->routeIs('sustainability') ? 'nav-link-active font-semibold' : '' }}">{{ __('messages.nav_keberlanjutan') }}</a>
                 <a href="{{ route('career') }}" class="nav-link transition-colors duration-300 {{ request()->routeIs('career*') ? 'nav-link-active font-semibold' : '' }}">{{ app()->getLocale() == 'en' ? 'Careers' : 'Karir' }}</a>
-                <a href="{{ route('contact') }}" class="nav-link transition-colors duration-300 {{ request()->routeIs('contact') ? 'nav-link-active font-semibold' : '' }}">{{ __('messages.nav_kontak') }}</a>
 
                 <div id="media-menu-wrap" class="relative">
                     <button id="media-menu-btn" type="button"
                             class="media-menu-btn nav-link flex items-center gap-1 transition-colors duration-300 {{ request()->routeIs('media.*') ? 'nav-link-active font-semibold' : '' }}"
                             aria-haspopup="true" aria-expanded="false">
-                        <span>Media</span>
+                        <span>{{ $mediaLabel }}</span>
                         <svg class="w-3.5 h-3.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                         </svg>
@@ -42,6 +47,8 @@
                         </div>
                     </div>
                 </div>
+
+                <a href="{{ route('contact') }}" class="nav-link transition-colors duration-300 {{ request()->routeIs('contact') ? 'nav-link-active font-semibold' : '' }}">{{ __('messages.nav_kontak') }}</a>
 
                 <!-- Language Switcher (Desktop) -->
                 <div class="relative">
@@ -79,15 +86,14 @@
                 <a href="{{ route('products') }}" class="px-2 py-1.5 rounded-md hover:bg-gray-50 hover:text-primary-green transition-colors text-dark-text {{ request()->routeIs('products*') ? 'text-primary-green font-semibold bg-gray-50' : '' }}">{{ __('messages.nav_produk') }}</a>
                 <a href="{{ route('sustainability') }}" class="px-2 py-1.5 rounded-md hover:bg-gray-50 hover:text-primary-green transition-colors text-dark-text {{ request()->routeIs('sustainability') ? 'text-primary-green font-semibold bg-gray-50' : '' }}">{{ __('messages.nav_keberlanjutan') }}</a>
                  <a href="{{ route('career') }}" class="px-2 py-1.5 rounded-md hover:bg-gray-50 hover:text-primary-green transition-colors text-dark-text {{ request()->routeIs('career*') ? 'text-primary-green font-semibold bg-gray-50' : '' }}">{{ app()->getLocale() == 'en' ? 'Careers' : 'Karir' }}</a>
-                <a href="{{ route('contact') }}" class="px-2 py-1.5 rounded-md hover:bg-gray-50 hover:text-primary-green transition-colors text-dark-text {{ request()->routeIs('contact') ? 'text-primary-green font-semibold bg-gray-50' : '' }}">{{ __('messages.nav_kontak') }}</a>
 
-                <!-- Menu Media (Mobile) — accordion: Berita & Galeri Kegiatan, Pengetahuan -->
-                <!-- Seluruh baris "Media" bisa disentuh untuk membuka/menutup submenu -->
-                <div class="border-t border-gray-100 pt-3">
+                <!-- Menu Publikasi/Media (Mobile) — accordion: Berita & Galeri Kegiatan, Pengetahuan -->
+                <!-- Seluruh baris bisa disentuh untuk membuka/menutup submenu -->
+                <div>
                     <button id="media-accordion-btn" type="button"
                             class="w-full flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-gray-50 hover:text-primary-green transition-colors text-dark-text {{ request()->routeIs('media.*') ? 'text-primary-green font-semibold bg-gray-50' : '' }}"
                             aria-expanded="false">
-                        <span>Media</span>
+                        <span>{{ $mediaLabel }}</span>
                         <svg id="media-accordion-icon" class="w-4 h-4 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                         </svg>
@@ -101,6 +107,8 @@
                         </a>
                     </div>
                 </div>
+
+                <a href="{{ route('contact') }}" class="px-2 py-1.5 rounded-md hover:bg-gray-50 hover:text-primary-green transition-colors text-dark-text {{ request()->routeIs('contact') ? 'text-primary-green font-semibold bg-gray-50' : '' }}">{{ __('messages.nav_kontak') }}</a>
 
                 <!-- Language Switcher (Mobile) -->
                 <div class="px-2 py-1.5 border-t border-gray-100 mt-2 pt-3">

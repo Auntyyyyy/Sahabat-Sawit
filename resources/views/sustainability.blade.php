@@ -4,12 +4,6 @@
 
 @section('content')
 
-{{-- Foto sementara: ganti nama file di sini setelah foto asli terkumpul (file ada di public/images). --}}
-@php
-    $fotoHero  = 'pasir.jpeg';
-    $fotoAngka = '';
-@endphp
-
 <style>
     /* Halaman Keberlanjutan — gaya disamakan dengan Home/Produk/Tentang Kami/Kontak. Class berawalan "sb-". */
     @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap');
@@ -24,15 +18,46 @@
     .sb a { color: inherit; text-decoration: none; }
     .sb a:focus-visible, .sb button:focus-visible { outline: 3px solid var(--krem); outline-offset: 3px; }
 
-    .sb-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: min(92vh, 58rem); background: linear-gradient(145deg, var(--hijau-muda), var(--hijau)); }
-    .sb-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(22,50,31,.92) 0%, rgba(22,50,31,.6) 50%, rgba(22,50,31,.2) 100%), linear-gradient(0deg, rgba(22,50,31,.85) 0%, transparent 45%); }
+    /* Hero tanpa foto: hijau pekat + garis kontur halus + ikon 3D bergerak */
+    .sb-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: min(92vh, 58rem); background: #0f2417; }
+    .sb-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 60% at 72% 45%, rgba(47,90,58,.6), transparent 70%), radial-gradient(40% 40% at 10% 100%, rgba(47,90,58,.35), transparent 70%); }
+    .sb-contour { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
     .sb-hero-inner { width: 100%; padding: clamp(8rem, 18vh, 11rem) var(--gutter) clamp(3rem, 8vh, 5rem); }
-    .sb-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .sb-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
+    @media (min-width: 900px) { .sb-hero-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; } }
     .sb-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .9rem; color: rgba(242,244,236,.6); }
     .sb-crumb a:hover { color: var(--krem); }
     .sb-crumb [aria-current] { color: var(--krem); }
-    .sb-title { margin-top: 1.5rem; max-width: 14ch; font-size: clamp(2.6rem, 8vw, 6.5rem); font-weight: 800; line-height: 1.02; letter-spacing: -.04em; }
-    .sb-lead { margin-top: 1.5rem; max-width: 38rem; color: rgba(242,244,236,.75); }
+    .sb-title { margin-top: 1.5rem; max-width: 14ch; font-size: clamp(2.6rem, 7vw, 6rem); font-weight: 800; line-height: 1.02; letter-spacing: -.04em; }
+    .sb-lead { margin-top: 1.5rem; max-width: 36rem; color: rgba(242,244,236,.75); }
+    .sb-cta { display: inline-flex; align-items: center; gap: .55rem; margin-top: 2rem; padding: .9rem 1.7rem; border-radius: .25rem; background: var(--emas); color: var(--hijau) !important; font-weight: 700; font-size: .95rem; transition: background .2s; }
+    .sb-cta:hover { background: #f0b84a; }
+    .sb-cta svg { width: 1rem; height: 1rem; }
+
+    /* Tiga angka ringkas dalam kartu kaca */
+    .sb-hero-stats { margin: clamp(2.25rem, 5vh, 3.25rem) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; max-width: 40rem; }
+    .sb-hs { padding: 1rem 1.2rem; border: 1px solid rgba(242,244,236,.16); border-radius: .6rem; background: rgba(242,244,236,.06); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .sb-hs b { display: block; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--emas); }
+    .sb-hs span { display: block; margin-top: .25rem; font-size: .85rem; line-height: 1.35; color: rgba(242,244,236,.75); }
+
+    /* Ikon 3D: bumi dipeluk dua daun, miring mengikuti kursor, lapisan bergeser berbeda */
+    .sb-stage { --rx: 0deg; --ry: 0deg; --px: 0; --py: 0; perspective: 900px; display: grid; place-items: center; }
+    .sb-float { width: min(100%, 30rem); animation: sbFloat 6s ease-in-out infinite; }
+    .sb-stage svg { display: block; width: 100%; height: auto; overflow: visible; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .25s ease-out; filter: drop-shadow(0 24px 24px rgba(0,0,0,.4)); }
+    .sb-d1 { transform: translate(calc(var(--px) * 3px),  calc(var(--py) * 3px));  transition: transform .25s ease-out; }
+    .sb-d2 { transform: translate(calc(var(--px) * 8px),  calc(var(--py) * 8px));  transition: transform .25s ease-out; }
+    .sb-d3 { transform: translate(calc(var(--px) * 14px), calc(var(--py) * 14px)); transition: transform .25s ease-out; }
+    .sb-stage [class*="sb-a-"] { transform-box: fill-box; }
+    .sb-a-leafl { transform-origin: 100% 100%; animation: sbSwayL 4.5s ease-in-out infinite; }
+    .sb-a-leafr { transform-origin: 0% 100%; animation: sbSwayR 4.5s ease-in-out infinite; }
+    .sb-a-glow  { transform-origin: 50% 50%; animation: sbGlow 4s ease-in-out infinite; }
+    .sb-a-shadow { transform-origin: 50% 50%; animation: sbShadow 6s ease-in-out infinite; }
+    @keyframes sbFloat  { 50% { transform: translateY(-8px); } }
+    @keyframes sbSwayL  { 50% { transform: rotate(-4deg); } }
+    @keyframes sbSwayR  { 50% { transform: rotate(4deg); } }
+    @keyframes sbGlow   { 50% { transform: scale(1.12); opacity: .35; } }
+    @keyframes sbShadow { 50% { transform: scale(.88); opacity: .6; } }
+    @media (prefers-reduced-motion: reduce) { .sb-float, .sb-stage [class*="sb-a-"] { animation: none !important; } .sb-stage svg, .sb-d1, .sb-d2, .sb-d3 { transition: none; } }
 
     .sb-sec { padding: clamp(4rem, 10vh, 7rem) var(--gutter); }
     .sb-hero + .sb-sec, .sb-sec + .sb-sec { border-top: 1px solid rgba(242,244,236,.12); }
@@ -64,9 +89,8 @@
         .sb-pil:hover { transform: translateY(-3px); border-color: var(--hijau-muda); box-shadow: 0 12px 24px rgba(22,50,31,.1); }
     }
 
-    /* Angka: pita lebar berlatar foto, angka raksasa rata tengah */
-    .sb-band { position: relative; isolation: isolate; overflow: hidden; text-align: center; background: linear-gradient(145deg, var(--hijau-muda), var(--hijau)); }
-    .sb-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(15,36,23,.8); }
+    /* Angka: pita lebar hijau (tanpa foto), angka raksasa rata tengah */
+    .sb-band { position: relative; overflow: hidden; text-align: center; background: linear-gradient(145deg, #1d4129, var(--hijau)); }
     .sb-band .sb-h2, .sb-band .sb-p { margin-left: auto; margin-right: auto; }
     .sb-stats { margin: clamp(2.5rem, 6vh, 4rem) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 2.5rem 3rem; }
     .sb-stat-value { font-size: clamp(3rem, 8vw, 6.5rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--emas); }
@@ -141,17 +165,104 @@
 
 <div class="sb">
 
-    {{-- HERO berfoto --}}
+    {{-- HERO tanpa foto: latar kontur halus + ikon 3D bumi & daun + tiga angka ringkas --}}
     <header class="sb-hero">
-        <img class="sb-bg" src="{{ asset('images/' . $fotoHero) }}" alt="" onerror="this.style.display='none'">
+        <svg class="sb-contour" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="rgba(242,244,236,.07)" stroke-width="1.2" transform="translate(1040 380)">
+                <ellipse rx="90"  ry="56"  transform="rotate(-22)"/>
+                <ellipse rx="170" ry="108" transform="rotate(-20)"/>
+                <ellipse rx="250" ry="160" transform="rotate(-24)"/>
+                <ellipse rx="330" ry="212" transform="rotate(-19)"/>
+                <ellipse rx="410" ry="266" transform="rotate(-23)"/>
+                <ellipse rx="490" ry="320" transform="rotate(-18)"/>
+                <ellipse rx="570" ry="376" transform="rotate(-22)"/>
+                <ellipse rx="650" ry="430" transform="rotate(-20)"/>
+                <ellipse rx="730" ry="484" transform="rotate(-24)"/>
+            </g>
+        </svg>
+
         <div class="sb-hero-inner">
-            <nav class="sb-crumb" aria-label="Breadcrumb">
-                <a href="{{ url('/') }}">Beranda</a>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">Keberlanjutan</span>
-            </nav>
-            <h1 class="sb-title">Komitmen untuk Keberlanjutan</h1>
-            <p class="sb-lead">Menjaga keseimbangan antara produktivitas, lingkungan, dan kesejahteraan masyarakat.</p>
+            <div class="sb-hero-grid">
+                <div>
+                    <nav class="sb-crumb" aria-label="Breadcrumb">
+                        <a href="{{ url('/') }}">Beranda</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page">Keberlanjutan</span>
+                    </nav>
+                    <h1 class="sb-title">Komitmen untuk Keberlanjutan</h1>
+                    <p class="sb-lead">Menjaga keseimbangan antara produktivitas, lingkungan, dan kesejahteraan masyarakat.</p>
+                    <a class="sb-cta" href="#program-csr">
+                        Lihat Program CSR
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                    </a>
+
+                    @if(!empty($statistics))
+                    <dl class="sb-hero-stats">
+                        @foreach(collect($statistics)->take(3) as $stat)
+                        <div class="sb-hs">
+                            <b>{{ $stat['value'] }}</b>
+                            <span>{{ $stat['label'] }}</span>
+                        </div>
+                        @endforeach
+                    </dl>
+                    @endif
+                </div>
+
+                <div class="sb-stage" id="sbStage" aria-hidden="true">
+                    <div class="sb-float">
+                        <svg viewBox="0 0 260 230" focusable="false" id="sbIcon">
+                            <defs>
+                                <clipPath id="sbGlobe"><circle cx="130" cy="100" r="50"/></clipPath>
+                                <path id="sbOrbit" d="M-80,0 A80,24 0 1,1 80,0 A80,24 0 1,1 -80,0"/>
+                            </defs>
+
+                            {{-- alas isometrik berlapis --}}
+                            <g class="sb-d1">
+                                <polygon points="30,178 130,208 130,216 30,186" fill="#173320"/>
+                                <polygon points="230,178 130,208 130,216 230,186" fill="#10281a"/>
+                                <polygon points="130,148 230,178 130,208 30,178" fill="#2f5a3a" stroke="rgba(242,244,236,.35)" stroke-width="1"/>
+                                <polygon points="130,160 190,178 130,196 70,178" fill="none" stroke="rgba(227,167,47,.5)" stroke-width="1"/>
+                                <ellipse class="sb-a-shadow" cx="130" cy="176" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>
+                            </g>
+
+                            {{-- bumi --}}
+                            <g class="sb-d2">
+                                <circle class="sb-a-glow" cx="130" cy="100" r="62" fill="rgba(227,167,47,.18)"/>
+                                <circle cx="130" cy="100" r="50" fill="#2f5a3a" stroke="#f2f4ec" stroke-width="2.5"/>
+                                <g clip-path="url(#sbGlobe)">
+                                    <path d="M104 86 c4-10 14-12 20-8 c4 3 2 9-3 11 c-3 2-2 7-6 9 c-6 3-14-2-11-12z" fill="#8fb46a"/>
+                                    <path d="M136 106 c6-3 14-1 16 5 c2 6-4 12-10 11 c-6-1-10-8-6-16z" fill="#8fb46a"/>
+                                    <path d="M116 66 c5-4 12-3 14 1 c-2 5-8 6-14-1z" fill="#8fb46a"/>
+                                    <path d="M144 80 c6-4 12 0 12 5 c-2 4-8 4-12-5z" fill="#b9d58a"/>
+                                    <ellipse cx="116" cy="82" rx="16" ry="30" fill="rgba(255,255,255,.08)"/>
+                                </g>
+                            </g>
+
+                            {{-- dua daun yang memeluk bumi --}}
+                            <g class="sb-d3">
+                                <g class="sb-a-leafl">
+                                    <path d="M104 150 C68 142 52 108 60 74 C94 82 114 114 104 150 Z" fill="#f2f4ec"/>
+                                    <path d="M104 150 C90 124 78 104 62 80" fill="none" stroke="#2f5a3a" stroke-width="2" stroke-linecap="round"/>
+                                </g>
+                                <g class="sb-a-leafr">
+                                    <path d="M156 150 C192 142 208 108 200 74 C166 82 146 114 156 150 Z" fill="#e3a72f"/>
+                                    <path d="M156 150 C170 124 182 104 198 80" fill="none" stroke="#16321f" stroke-width="2" stroke-linecap="round"/>
+                                </g>
+                            </g>
+
+                            {{-- cincin orbit dengan titik yang mengelilingi bumi --}}
+                            <g transform="translate(130 100) rotate(-18)">
+                                <g class="sb-d3">
+                                    <ellipse rx="80" ry="24" fill="none" stroke="rgba(227,167,47,.55)" stroke-width="1.2" stroke-dasharray="3 5"/>
+                                    <circle r="5" fill="#e3a72f">
+                                        <animateMotion dur="9s" repeatCount="indefinite"><mpath href="#sbOrbit"/></animateMotion>
+                                    </circle>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -187,9 +298,8 @@
         </ol>
     </section>
 
-    {{-- ANGKA (pita foto lebar) --}}
+    {{-- ANGKA (pita hijau lebar, tanpa foto) --}}
     <section class="sb-sec sb-band" data-counter-section>
-        <img class="sb-bg" src="{{ asset('images/' . $fotoAngka) }}" alt="" loading="lazy" onerror="this.style.display='none'">
         <p class="sb-label">Pencapaian kami</p>
         <h2 class="sb-h2">Keberlanjutan dalam Angka</h2>
         <p class="sb-p">Sejumlah pencapaian yang mencerminkan konsistensi kami dalam menjalankan praktik berkelanjutan.</p>
@@ -204,7 +314,7 @@
     </section>
 
     {{-- PROGRAM CSR (dari database, dikelola dari admin) --}}
-    <section class="sb-sec">
+    <section class="sb-sec" id="program-csr">
         <p class="sb-label">Program CSR</p>
         <h2 class="sb-h2">Kontribusi Kami untuk Masyarakat</h2>
         <p class="sb-p">Pilar-pilar utama program tanggung jawab sosial perusahaan yang kami jalankan secara berkelanjutan.</p>
@@ -305,6 +415,33 @@
 </div>
 
 <script>
+    // Hero: ikon miring mengikuti kursor (hanya perangkat dengan mouse). Di HP ikon tetap bergerak lewat CSS.
+    // Dengan "kurangi gerakan", semua animasi (termasuk titik orbit) dihentikan.
+    (function () {
+        const stage = document.getElementById('sbStage');
+        const icon = document.getElementById('sbIcon');
+        if (!stage) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (icon && icon.pauseAnimations) icon.pauseAnimations();
+            return;
+        }
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        stage.addEventListener('pointermove', function (e) {
+            const r = stage.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            stage.style.setProperty('--ry', (x * 16) + 'deg');
+            stage.style.setProperty('--rx', (-y * 12) + 'deg');
+            stage.style.setProperty('--px', (x * 2).toFixed(3));
+            stage.style.setProperty('--py', (y * 2).toFixed(3));
+        });
+        stage.addEventListener('pointerleave', function () {
+            ['--rx', '--ry'].forEach(function (k) { stage.style.setProperty(k, '0deg'); });
+            ['--px', '--py'].forEach(function (k) { stage.style.setProperty(k, '0'); });
+        });
+    })();
+
     // Tab kategori CSR + tombol panah (di layar sempit, tab aktif digeser ke tengah baris tab; halaman tidak ikut bergulir)
     (function () {
         const tabs = [...document.querySelectorAll('[data-sb-tab]')];

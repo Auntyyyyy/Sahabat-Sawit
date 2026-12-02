@@ -7,7 +7,7 @@
 
 {{-- Foto latar hero: taruh file Anda di public/images/ lalu samakan namanya di sini. --}}
 @php
-    $fotoKarir = 'batik.jpeg';
+    $fotoKarir = 'ramai.jpeg';
 
     // Daftar lokasi unik untuk filter (filter hanya tampil bila ada lebih dari satu lokasi).
     $lokasiList = $lowongan->pluck('lokasi')->filter()->unique()->values();
