@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\RecoveryCodes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -60,6 +61,9 @@ class PasswordController extends Controller
             }
         }
 
+        // Ganti password pertama (wajib) = saat kode pemulihan dibuat.
+        $penggantianPertama = (bool) $user->must_change_password;
+
         $user->password = Hash::make($baru);
         $user->must_change_password = false;
         $user->setRememberToken(Str::random(60));
@@ -67,7 +71,27 @@ class PasswordController extends Controller
 
         $request->session()->regenerate();
 
+        if ($penggantianPertama) {
+            $request->session()->flash('kode_pemulihan', RecoveryCodes::generate($user));
+
+            return redirect()->route('admin.password.codes');
+        }
+
         // Halaman login akan meneruskan ke dashboard sesuai peran akun.
         return redirect()->route('admin.login');
+    }
+
+    /**
+     * Tampilkan kode pemulihan SEKALI. Setelah halaman ini dimuat, kode hilang dari sesi.
+     */
+    public function codes(Request $request): View|RedirectResponse
+    {
+        $kode = $request->session()->pull('kode_pemulihan');
+
+        if (empty($kode)) {
+            return redirect()->route('admin.login');
+        }
+
+        return view('admin.auth.kode-pemulihan', ['kode' => $kode]);
     }
 }

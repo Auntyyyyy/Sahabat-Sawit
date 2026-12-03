@@ -5,16 +5,13 @@
 @section('content')
 @include('career._style')
 
-{{-- Foto latar hero: taruh file Anda di public/images/ lalu samakan namanya di sini. --}}
 @php
-    $fotoKarir = 'ramai.jpeg';
-
     // Daftar lokasi unik untuk filter (filter hanya tampil bila ada lebih dari satu lokasi).
     $lokasiList = $lowongan->pluck('lokasi')->filter()->unique()->values();
 @endphp
 
 <style>
-    /* Halaman Karir (daftar lowongan) — hero berfoto, daftar kartu dengan filter lokasi, ajakan kontak. Class berawalan "cr-". */
+    /* Halaman Karir (daftar lowongan) — hero tanpa foto (ikon 3D koper), daftar kartu dengan filter lokasi, ajakan kontak. Class berawalan "cr-". */
     @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap');
 
     .cr {
@@ -27,21 +24,39 @@
     .cr a { color: inherit; text-decoration: none; }
     .cr a:focus-visible, .cr button:focus-visible { outline: 3px solid var(--emas); outline-offset: 3px; }
 
-    /* ===== Hero berfoto ===== */
-    .cr-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: min(76vh, 46rem); background: linear-gradient(145deg, var(--hijau-muda), var(--hijau)); }
-    .cr-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(22,50,31,.92) 0%, rgba(22,50,31,.6) 50%, rgba(22,50,31,.2) 100%), linear-gradient(0deg, rgba(22,50,31,.85) 0%, transparent 45%); }
-    .cr-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    /* ===== Hero tanpa foto: hijau pekat + pola titik halus + ikon koper 3D ===== */
+    .cr-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: min(80vh, 48rem); background: #0f2417; }
+    .cr-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 60% at 74% 50%, rgba(47,90,58,.6), transparent 70%), radial-gradient(40% 40% at 6% 100%, rgba(47,90,58,.35), transparent 70%); }
+    .cr-dots { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: radial-gradient(75% 80% at 70% 50%, #000 20%, transparent 100%); mask-image: radial-gradient(75% 80% at 70% 50%, #000 20%, transparent 100%); }
     .cr-hero-inner { width: 100%; padding: clamp(8rem, 18vh, 11rem) var(--gutter) clamp(3rem, 8vh, 4.5rem); }
+    .cr-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
+    @media (min-width: 900px) { .cr-hero-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; } }
     .cr-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .9rem; color: rgba(242,244,236,.6); }
     .cr-crumb a:hover { color: var(--krem); }
     .cr-crumb [aria-current] { color: var(--krem); }
-    .cr-title { margin-top: 1.5rem; max-width: 12ch; font-size: clamp(3rem, 10vw, 8rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+    .cr-title { margin-top: 1.5rem; max-width: 12ch; font-size: clamp(3rem, 9vw, 7.5rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
     .cr-lead { margin-top: 1.5rem; max-width: 38rem; color: rgba(242,244,236,.78); }
     .cr-hero-row { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
     .cr-chip { display: inline-flex; align-items: center; gap: .6rem; padding: .45rem 1.05rem; border: 1px solid rgba(242,244,236,.4); border-radius: 99px; background: rgba(15,36,23,.5); font-size: .9rem; font-weight: 600; }
     .cr-chip::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--emas); }
     .cr-link { display: inline-flex; align-items: center; gap: .55rem; font-weight: 600; font-size: .95rem; border-bottom: 2px solid var(--emas); padding-bottom: .2rem; }
     .cr-link:hover { color: var(--emas); }
+
+    /* Ikon 3D: koper kerja bertunas di atas alas isometrik + kartu lowongan dan lencana centang melayang */
+    .cr-stage { --rx: 0deg; --ry: 0deg; --px: 0; --py: 0; perspective: 900px; display: grid; place-items: center; }
+    .cr-float { width: min(100%, 30rem); animation: crFloat 6s ease-in-out infinite; }
+    .cr-stage svg { display: block; width: 100%; height: auto; overflow: visible; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .25s ease-out; filter: drop-shadow(0 24px 24px rgba(0,0,0,.4)); }
+    .cr-d1 { transform: translate(calc(var(--px) * 3px),  calc(var(--py) * 3px));  transition: transform .25s ease-out; }
+    .cr-d2 { transform: translate(calc(var(--px) * 8px),  calc(var(--py) * 8px));  transition: transform .25s ease-out; }
+    .cr-d3 { transform: translate(calc(var(--px) * 14px), calc(var(--py) * 14px)); transition: transform .25s ease-out; }
+    .cr-stage [class*="cr-a-"] { transform-box: fill-box; }
+    .cr-a-sway { transform-origin: 50% 100%; animation: crSway 4s ease-in-out infinite; }
+    .cr-a-bob  { animation: crBob 3.6s ease-in-out infinite; }
+    .cr-a-bob2 { animation: crBob 3.6s ease-in-out -1.8s infinite; }
+    @keyframes crFloat { 50% { transform: translateY(-8px); } }
+    @keyframes crSway  { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes crBob   { 50% { transform: translateY(-7px); } }
+    @media (prefers-reduced-motion: reduce) { .cr-float, .cr-stage [class*="cr-a-"] { animation: none !important; } .cr-stage svg, .cr-d1, .cr-d2, .cr-d3 { transition: none; } }
 
     /* ===== Daftar lowongan (section terang) ===== */
     .cr-list-sec { scroll-margin-top: 4rem; padding: clamp(3.5rem, 9vh, 6rem) var(--gutter); background: var(--krem); color: var(--hijau); }
@@ -96,25 +111,80 @@
 
 <div class="cr">
 
-    {{-- HERO berfoto --}}
+    {{-- HERO tanpa foto: pola titik halus + ikon koper 3D --}}
     <header class="cr-hero">
-        <img class="cr-bg" src="{{ asset('images/' . $fotoKarir) }}" alt="" onerror="this.style.display='none'">
-        <div class="cr-hero-inner">
-            <nav class="cr-crumb" aria-label="Breadcrumb">
-                <a href="{{ url('/') }}">Beranda</a>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">Karir</span>
-            </nav>
-            <h1 class="cr-title">Karir</h1>
-            <p class="cr-lead">
-                Bergabunglah dengan PT Sahabat Sawit Rokan Sejahtera dan tumbuh bersama kami di industri perkebunan dan kelapa sawit Rokan Hilir, Riau.
-            </p>
+        <svg class="cr-dots" aria-hidden="true" focusable="false">
+            <defs>
+                <pattern id="crDots" width="28" height="28" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.3" fill="rgba(242,244,236,.16)"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#crDots)"/>
+        </svg>
 
-            <div class="cr-hero-row">
-                @if ($lowongan->isNotEmpty())
-                    <span class="cr-chip">{{ $lowongan->count() }} lowongan dibuka</span>
-                    <a class="cr-link" href="#lowongan">Lihat lowongan</a>
-                @endif
+        <div class="cr-hero-inner">
+            <div class="cr-hero-grid">
+                <div>
+                    <nav class="cr-crumb" aria-label="Breadcrumb">
+                        <a href="{{ url('/') }}">Beranda</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page">Karir</span>
+                    </nav>
+                    <h1 class="cr-title">Karir</h1>
+                    <p class="cr-lead">
+                        Bergabunglah dengan PT Sahabat Sawit Rokan Sejahtera dan tumbuh bersama kami di industri perkebunan dan kelapa sawit Rokan Hilir, Riau.
+                    </p>
+
+                    <div class="cr-hero-row">
+                        @if ($lowongan->isNotEmpty())
+                            <span class="cr-chip">{{ $lowongan->count() }} lowongan dibuka</span>
+                            <a class="cr-link" href="#lowongan">Lihat lowongan</a>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="cr-stage" id="crStage" aria-hidden="true">
+                    <div class="cr-float">
+                        <svg viewBox="0 0 260 230" focusable="false">
+                            {{-- alas isometrik berlapis --}}
+                            <g class="cr-d1">
+                                <polygon points="30,178 130,208 130,216 30,186" fill="#173320"/>
+                                <polygon points="230,178 130,208 130,216 230,186" fill="#10281a"/>
+                                <polygon points="130,148 230,178 130,208 30,178" fill="#2f5a3a" stroke="rgba(242,244,236,.35)" stroke-width="1"/>
+                                <polygon points="130,160 190,178 130,196 70,178" fill="none" stroke="rgba(227,167,47,.5)" stroke-width="1"/>
+                                <ellipse cx="130" cy="176" rx="52" ry="10" fill="rgba(0,0,0,.35)"/>
+                            </g>
+
+                            {{-- koper kerja dengan tunas daun yang bergoyang --}}
+                            <g class="cr-d2">
+                                <path d="M112 112 V100 a6 6 0 0 1 6 -6 h24 a6 6 0 0 1 6 6 V112" fill="none" stroke="#f2f4ec" stroke-width="5" stroke-linecap="round"/>
+                                <rect x="86" y="110" width="88" height="52" rx="8" fill="#e3a72f"/>
+                                <rect x="86" y="130" width="88" height="6" fill="#b9821c"/>
+                                <rect x="122" y="126" width="16" height="14" rx="3" fill="#f2f4ec" stroke="#16321f" stroke-width="2"/>
+                                <g class="cr-a-sway">
+                                    <path d="M130 94 V70" stroke="#8fb46a" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                    <path d="M130 78 C112 78 106 64 108 54 C122 56 130 66 130 78 Z" fill="#8fb46a"/>
+                                    <path d="M130 74 C148 74 154 60 152 50 C138 52 130 62 130 74 Z" fill="#6fae5a"/>
+                                </g>
+                            </g>
+
+                            {{-- kartu lowongan & lencana centang melayang --}}
+                            <g class="cr-d3">
+                                <g class="cr-a-bob">
+                                    <rect x="164" y="40" width="68" height="46" rx="8" fill="#f2f4ec"/>
+                                    <circle cx="180" cy="56" r="7" fill="#2f5a3a"/>
+                                    <rect x="192" y="51" width="30" height="5" rx="2" fill="#c5ccc0"/>
+                                    <rect x="192" y="60" width="22" height="5" rx="2" fill="#c5ccc0"/>
+                                    <rect x="172" y="72" width="52" height="8" rx="3" fill="#e3a72f"/>
+                                </g>
+                                <g class="cr-a-bob2">
+                                    <circle cx="60" cy="74" r="19" fill="#16321f" stroke="#e3a72f" stroke-width="3"/>
+                                    <path d="M51 74 L58 81 L70 66" fill="none" stroke="#e3a72f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -208,6 +278,28 @@
 </div>
 
 <script>
+    // Hero: ikon koper miring mengikuti kursor (hanya perangkat dengan mouse). Di HP ikon tetap bergerak lewat CSS.
+    (function () {
+        const stage = document.getElementById('crStage');
+        if (!stage) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        stage.addEventListener('pointermove', function (e) {
+            const r = stage.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            stage.style.setProperty('--ry', (x * 16) + 'deg');
+            stage.style.setProperty('--rx', (-y * 12) + 'deg');
+            stage.style.setProperty('--px', (x * 2).toFixed(3));
+            stage.style.setProperty('--py', (y * 2).toFixed(3));
+        });
+        stage.addEventListener('pointerleave', function () {
+            ['--rx', '--ry'].forEach(function (k) { stage.style.setProperty(k, '0deg'); });
+            ['--px', '--py'].forEach(function (k) { stage.style.setProperty(k, '0'); });
+        });
+    })();
+
     // Filter lokasi lowongan: tampilkan hanya kartu dengan lokasi terpilih dan perbarui jumlahnya.
     (function () {
         const chips = [...document.querySelectorAll('[data-cr-filter]')];

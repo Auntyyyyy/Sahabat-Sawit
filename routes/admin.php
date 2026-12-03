@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Controllers\Admin\ForgotPasswordController;
 
 // Dashboard HR
 use App\Http\Controllers\Admin\HrDashboardController;
@@ -50,6 +51,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
         Route::put('ganti-password', [PasswordController::class, 'update'])->name('password.update');
+        Route::get('kode-pemulihan', [PasswordController::class, 'codes'])->name('password.codes');
     });
 
     Route::get('/', function () {
@@ -59,6 +61,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [AdminAuthController::class, 'showLoginForm'])->name('login');
         Route::post('login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
+        Route::get('lupa-password', [ForgotPasswordController::class, 'create'])->name('password.forgot');
+        Route::post('lupa-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:5,10')->name('password.forgot.store');
     });
 
     // Logout sengaja TANPA middleware 'auth' dan 'admin': semua role (admin, hr, general_officer)

@@ -5,13 +5,12 @@
 @section('content')
 
 @php
-    $fotoHero = 'sawit.jpeg';   // foto hero (file ada di public/images)
     $peta     = 'bahanbaku.png';
     $mitra    = collect($mitra_photos)->values();
 @endphp
 
 <style>
-    /* Perkebunan — hero berfoto, angka sebagai titik fokus, peta selebar layar, dan galeri kemitraan. Class berawalan "pl-". */
+    /* Perkebunan — hero tanpa foto (ikon 3D kebun), angka sebagai titik fokus, peta selebar layar, dan galeri kemitraan. Class berawalan "pl-". */
     @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap');
 
     .pl {
@@ -24,16 +23,38 @@
     .pl a { color: inherit; text-decoration: none; }
     .pl a:focus-visible, .pl button:focus-visible { outline: 3px solid var(--krem); outline-offset: 3px; }
 
-    /* Hero berfoto */
-    .pl-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: min(92vh, 58rem); background: linear-gradient(145deg, var(--hijau-muda), var(--hijau)); }
-    .pl-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(22,50,31,.9) 0%, rgba(22,50,31,.55) 50%, rgba(22,50,31,.15) 100%), linear-gradient(0deg, rgba(22,50,31,.85) 0%, transparent 45%); }
-    .pl-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    /* Hero tanpa foto: hijau pekat + pola barisan tanam isometrik + ikon kebun 3D */
+    .pl-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: min(92vh, 58rem); background: #0f2417; }
+    .pl-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 60% at 72% 50%, rgba(47,90,58,.6), transparent 70%), radial-gradient(40% 40% at 8% 100%, rgba(47,90,58,.35), transparent 70%); }
+    .pl-iso { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: radial-gradient(75% 80% at 70% 50%, #000 20%, transparent 100%); mask-image: radial-gradient(75% 80% at 70% 50%, #000 20%, transparent 100%); }
     .pl-hero-inner { width: 100%; padding: clamp(8rem, 18vh, 11rem) var(--gutter) clamp(3rem, 8vh, 5rem); }
+    .pl-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
+    @media (min-width: 900px) { .pl-hero-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; } }
     .pl-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .9rem; color: rgba(242,244,236,.6); }
     .pl-crumb a:hover { color: var(--krem); }
     .pl-crumb [aria-current] { color: var(--krem); }
-    .pl-title { margin-top: 1.5rem; max-width: 12ch; font-size: clamp(2.8rem, 9vw, 7.5rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+    .pl-title { margin-top: 1.5rem; max-width: 12ch; font-size: clamp(2.8rem, 8vw, 6.75rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
     .pl-lead { margin-top: 1.5rem; max-width: 34rem; font-size: 1.1rem; color: rgba(242,244,236,.8); }
+    .pl-cta { display: inline-flex; align-items: center; gap: .55rem; margin-top: 2rem; padding: .9rem 1.7rem; border-radius: .25rem; background: var(--emas); color: var(--hijau) !important; font-weight: 700; font-size: .95rem; transition: background .2s; }
+    .pl-cta:hover { background: #f0b84a; }
+    .pl-cta svg { width: 1rem; height: 1rem; }
+
+    /* Ikon 3D: petak kebun isometrik dengan pohon sawit yang bergoyang + penanda lokasi melayang */
+    .pl-stage { --rx: 0deg; --ry: 0deg; --px: 0; --py: 0; perspective: 900px; display: grid; place-items: center; }
+    .pl-float { width: min(100%, 31rem); animation: plFloat 6s ease-in-out infinite; }
+    .pl-stage svg { display: block; width: 100%; height: auto; overflow: visible; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .25s ease-out; filter: drop-shadow(0 24px 24px rgba(0,0,0,.4)); }
+    .pl-d1 { transform: translate(calc(var(--px) * 3px),  calc(var(--py) * 3px));  transition: transform .25s ease-out; }
+    .pl-d2 { transform: translate(calc(var(--px) * 8px),  calc(var(--py) * 8px));  transition: transform .25s ease-out; }
+    .pl-d3 { transform: translate(calc(var(--px) * 14px), calc(var(--py) * 14px)); transition: transform .25s ease-out; }
+    .pl-stage [class*="pl-a-"] { transform-box: fill-box; }
+    .pl-a-sway   { transform-origin: 50% 100%; animation: plSway 4.2s ease-in-out infinite; }
+    .pl-a-pin    { animation: plBob 3.4s ease-in-out infinite; }
+    .pl-a-ripple { transform-origin: 50% 50%; animation: plRipple 3.4s ease-out infinite; }
+    @keyframes plFloat  { 50% { transform: translateY(-8px); } }
+    @keyframes plSway   { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+    @keyframes plBob    { 50% { transform: translateY(-7px); } }
+    @keyframes plRipple { 0% { opacity: .7; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.5); } }
+    @media (prefers-reduced-motion: reduce) { .pl-float, .pl-stage [class*="pl-a-"] { animation: none !important; } .pl-stage svg, .pl-d1, .pl-d2, .pl-d3 { transition: none; } }
 
     /* Section */
     .pl-sec { padding: clamp(4rem, 10vh, 7rem) var(--gutter); }
@@ -54,7 +75,7 @@
     .pl-fact dd { margin: .2rem 0 0; font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 
     /* Peta: selebar layar di latar paling pekat */
-    .pl-deep { background: #0f2417; }
+    .pl-deep { background: #0f2417; scroll-margin-top: 4rem; }
     .pl-map-btn { display: block; width: 100%; margin-top: 2rem; padding: 0; border: 0; background: none; cursor: zoom-in; }
     .pl-map { display: block; width: 100%; height: auto; border-radius: .25rem; background: #fff; }
     .pl-note { margin-top: 1rem; font-size: .85rem; color: rgba(242,244,236,.55); }
@@ -93,17 +114,80 @@
 
 <div class="pl">
 
-    {{-- HERO berfoto --}}
+    {{-- HERO tanpa foto: pola barisan tanam isometrik + ikon kebun sawit 3D --}}
     <header class="pl-hero">
-        <img class="pl-bg" src="{{ asset('images/' . $fotoHero) }}" alt="" onerror="this.style.display='none'">
+        <svg class="pl-iso" aria-hidden="true" focusable="false">
+            <defs>
+                <pattern id="plIso" width="80" height="46.19" patternUnits="userSpaceOnUse">
+                    <path d="M0 0 L80 46.19 M0 46.19 L80 0" fill="none" stroke="rgba(242,244,236,.09)" stroke-width="1"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#plIso)"/>
+        </svg>
+
         <div class="pl-hero-inner">
-            <nav class="pl-crumb" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}">Beranda</a>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">Perkebunan Kami</span>
-            </nav>
-            <h1 class="pl-title">Dari Bumi Rokan Hilir</h1>
-            <p class="pl-lead">Bertumbuh bersama dari sumber terbaik.</p>
+            <div class="pl-hero-grid">
+                <div>
+                    <nav class="pl-crumb" aria-label="Breadcrumb">
+                        <a href="{{ route('home') }}">Beranda</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page">Perkebunan Kami</span>
+                    </nav>
+                    <h1 class="pl-title">Dari Bumi Rokan Hilir</h1>
+                    <p class="pl-lead">Bertumbuh bersama dari sumber terbaik.</p>
+                    <a class="pl-cta" href="#peta-lokasi">
+                        Lihat Peta Lokasi
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                    </a>
+                </div>
+
+                <div class="pl-stage" id="plStage" aria-hidden="true">
+                    <div class="pl-float">
+                        <svg viewBox="0 0 260 230" focusable="false">
+                            <defs>
+                                <g id="plPalm">
+                                    <path d="M-2.5 0 Q-1 -22 -4 -42 L1 -42 Q4 -22 2.5 0 Z" fill="#a9825a"/>
+                                    <path d="M-1 -42 Q-18 -54 -30 -40 Q-16 -46 -1 -42 Z" fill="#6fae5a"/>
+                                    <path d="M-1 -42 Q-14 -62 -26 -58 Q-14 -54 -1 -42 Z" fill="#8fb46a"/>
+                                    <path d="M-1 -42 Q-4 -66 2 -72 Q6 -60 -1 -42 Z" fill="#6fae5a"/>
+                                    <path d="M-1 -42 Q12 -62 24 -58 Q12 -54 -1 -42 Z" fill="#8fb46a"/>
+                                    <path d="M-1 -42 Q16 -54 28 -40 Q14 -46 -1 -42 Z" fill="#6fae5a"/>
+                                    <circle cx="-3" cy="-40" r="3" fill="#e3a72f"/>
+                                    <circle cx="2" cy="-39" r="3" fill="#e3a72f"/>
+                                </g>
+                            </defs>
+
+                            {{-- petak kebun isometrik berlapis dengan barisan tanam --}}
+                            <g class="pl-d1">
+                                <polygon points="30,178 130,208 130,216 30,186" fill="#173320"/>
+                                <polygon points="230,178 130,208 130,216 230,186" fill="#10281a"/>
+                                <polygon points="130,148 230,178 130,208 30,178" fill="#3b6f45" stroke="rgba(242,244,236,.35)" stroke-width="1"/>
+                                <path d="M55 177.5 L155 147.5 M80 185 L180 155 M105 192.5 L205 162.5" fill="none" stroke="rgba(242,244,236,.18)" stroke-width="1"/>
+                                <ellipse class="pl-a-ripple" cx="130" cy="178" rx="60" ry="18" fill="none" stroke="rgba(227,167,47,.7)" stroke-width="1.5"/>
+                            </g>
+
+                            {{-- pohon sawit, digambar dari belakang ke depan --}}
+                            <g class="pl-d2">
+                                <g transform="translate(130 176) scale(1.3) translate(-130 -176)">
+                                <g class="pl-a-sway" style="animation-delay:-.6s"><use href="#plPalm" x="130" y="164" transform="translate(130 164) scale(.85) translate(-130 -164)"/></g>
+                                <g class="pl-a-sway" style="animation-delay:-1.8s"><use href="#plPalm" x="92" y="176" transform="translate(92 176) scale(.92) translate(-92 -176)"/></g>
+                                <g class="pl-a-sway" style="animation-delay:-3s"><use href="#plPalm" x="168" y="176" transform="translate(168 176) scale(.92) translate(-168 -176)"/></g>
+                                <g class="pl-a-sway" style="animation-delay:-2.4s"><use href="#plPalm" x="112" y="190"/></g>
+                                <g class="pl-a-sway" style="animation-delay:-1.2s"><use href="#plPalm" x="150" y="190"/></g>
+                                                            </g>
+                            </g>
+
+                            {{-- penanda lokasi melayang --}}
+                            <g class="pl-d3">
+                                <g class="pl-a-pin">
+                                    <path d="M130 72 C116 58 106 46 106 34 a24 24 0 1 1 48 0 C154 46 144 58 130 72 Z" fill="#e3a72f" stroke="#f2f4ec" stroke-width="2"/>
+                                    <circle cx="130" cy="34" r="9" fill="#16321f"/>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -123,7 +207,7 @@
     </section>
 
     {{-- PETA selebar layar --}}
-    <section class="pl-sec pl-deep">
+    <section class="pl-sec pl-deep" id="peta-lokasi">
         <p class="pl-label">Peta lokasi</p>
         <h2 class="pl-h2">Sebaran Lahan Kami</h2>
         <button type="button" class="pl-map-btn" data-pl-zoom="{{ asset('images/' . $peta) }}"
@@ -196,6 +280,28 @@
 @endphp
 
 <script>
+    // Hero: ikon kebun miring mengikuti kursor (hanya perangkat dengan mouse). Di HP ikon tetap bergerak lewat CSS.
+    (function () {
+        const stage = document.getElementById('plStage');
+        if (!stage) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        stage.addEventListener('pointermove', function (e) {
+            const r = stage.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            stage.style.setProperty('--ry', (x * 16) + 'deg');
+            stage.style.setProperty('--rx', (-y * 12) + 'deg');
+            stage.style.setProperty('--px', (x * 2).toFixed(3));
+            stage.style.setProperty('--py', (y * 2).toFixed(3));
+        });
+        stage.addEventListener('pointerleave', function () {
+            ['--rx', '--ry'].forEach(function (k) { stage.style.setProperty(k, '0deg'); });
+            ['--px', '--py'].forEach(function (k) { stage.style.setProperty(k, '0'); });
+        });
+    })();
+
     (function () {
         const track = document.getElementById('plTrack');
         if (track) {

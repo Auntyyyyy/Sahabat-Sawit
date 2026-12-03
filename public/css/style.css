@@ -3,11 +3,11 @@
    ============================================================ */
 
 :root {
-    /* Font — ganti nilainya di sini kalau mau ubah font situs */
+    /* Jenis Font */
     --font-heading: 'Bitter', 'Georgia', serif;
     --font-body: 'Inter', 'Segoe UI', sans-serif;
  
-    /*  */
+    /* Kode Warna */
     --primary-green: #1F5F3B;
     --primary-green-rgb: 31 95 59;
  

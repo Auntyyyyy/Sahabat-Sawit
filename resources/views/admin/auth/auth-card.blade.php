@@ -46,6 +46,7 @@
     .alert-box ul { margin: 0; padding-left: 1.1rem; }
 
     .help { margin: 1.25rem 0 0; text-align: center; font-size: .9rem; color: rgba(22,50,31,.7); }
+    .help a { font-weight: 600; color: var(--hijau); text-decoration: underline; text-decoration-color: var(--emas); text-underline-offset: 3px; }
 
     /* ===== Panel gelap (hanya tampil di layar lebar) ===== */
     .aside { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; padding: 2rem; overflow: hidden; background: linear-gradient(145deg, var(--hijau-muda), var(--hijau)); }
@@ -82,6 +83,10 @@
         <section class="pane">
             <h2>Masuk ke Panel Admin</h2>
             <p class="subtitle">Khusus untuk tim internal yang berwenang</p>
+            
+            @if (session('status'))
+                <div class="alert-box" role="status" style="border-left-color: #2f5a3a; background: #e8f3ea; color: #16321f;">{{ session('status') }}</div>
+            @endif
 
             @if ($errors->any())
                 <div class="alert-box" role="alert">
@@ -110,8 +115,7 @@
                 <button type="submit" class="btn btn-block">Masuk</button>
             </form>
 
-            <p class="help">Belum memiliki akun? Hubungi administrator.</p>
-        </section>
+<p class="help"><a href="{{ route('admin.password.forgot') }}">Lupa password?</a></p>        </section>
 
         {{-- Panel gelap berfoto --}}
         <aside class="aside">

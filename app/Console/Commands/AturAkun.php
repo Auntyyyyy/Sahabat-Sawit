@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class AturAkun extends Command
 {
@@ -47,6 +48,7 @@ class AturAkun extends Command
         $user->must_change_password = true;
         $user->setRememberToken(Str::random(60));
         $user->save();
+        DB::table('password_recovery_codes')->where('user_id', $user->id)->delete();
 
         $this->info("Akun ID {$user->id} (peran: {$user->role}) sekarang memakai username: {$username}");
 
